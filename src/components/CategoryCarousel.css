@@ -177,16 +177,6 @@
   background: #f06f5f;
 }
 
-.category-carousel__hint {
-  margin: 13px 0 22px;
-  color: rgba(8, 78, 96, 0.7);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
 @media (max-width: 620px) {
   .category-carousel {
     border-radius: 23px;
@@ -209,10 +199,6 @@
     font-size: 29px;
   }
 
-  .category-carousel__hint {
-    padding-inline: 14px;
-    font-size: 9px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -183,8 +183,6 @@ export default function CategoryCarousel({
         </button>
       </div>
 
-      <p className="category-carousel__hint">Desliza para descubrir · Elige una categoría para comprar</p>
-      <span className="sr-only" aria-live="polite">{`Categoría ${activeIndex + 1} de ${items.length}: ${items[activeIndex]?.filter}`}</span>
     </div>
   );
 }
