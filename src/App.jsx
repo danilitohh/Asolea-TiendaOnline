@@ -30,7 +30,6 @@ import { createOrder, loadCmsContent } from "./cmsClient";
 import CategoryCarousel from "./components/CategoryCarousel";
 import CircularGallery from "./components/CircularGallery";
 import Ferrofluid from "./components/Ferrofluid";
-import GlassSurface from "./components/GlassSurface";
 import RippleDistortion from "./components/RippleDistortion";
 import Stepper, { Step } from "./components/Stepper";
 
@@ -848,24 +847,7 @@ function App() {
       />
 
       <header className="site-header">
-        <GlassSurface
-          className="site-header__glass"
-          width="100%"
-          height="auto"
-          borderRadius={999}
-          borderWidth={0.08}
-          brightness={68}
-          opacity={0.86}
-          blur={13}
-          displace={0.35}
-          backgroundOpacity={0.48}
-          saturation={1.5}
-          distortionScale={-72}
-          redOffset={1}
-          greenOffset={6}
-          blueOffset={11}
-          mixBlendMode="screen"
-        >
+        <div className="site-header__surface">
           <div className="site-header__inner">
             <div className="site-header__brand">
               <a className="brand-mark" href="#inicio" aria-label="Ir al inicio">
@@ -900,7 +882,7 @@ function App() {
               </span>
             </button>
           </div>
-        </GlassSurface>
+        </div>
       </header>
 
       <main className="cms-page-main" tabIndex={-1}>
