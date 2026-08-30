@@ -3,6 +3,8 @@ import categoryBikinis from "../assets/category-bikinis.png";
 import categoryEnterizos from "../assets/category-enterizos.png";
 import categoryPareos from "../assets/category-pareos.png";
 import categoryAccessories from "../assets/category-accessories.png";
+import welcomeIvory from "../assets/welcome-ivory.jpg";
+import welcomeCoral from "../assets/welcome-coral.jpg";
 
 export const ASOLEA_ASSETS = {
   hero: heroSunset,
@@ -10,6 +12,8 @@ export const ASOLEA_ASSETS = {
   enterizos: categoryEnterizos,
   pareos: categoryPareos,
   accessories: categoryAccessories,
+  welcomeIvory,
+  welcomeCoral,
 };
 
 export const CONFIG = {

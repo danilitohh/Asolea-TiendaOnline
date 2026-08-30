@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnimatedContent, ClickSpark, FadeContent, StarBorder } from "@appletosolutions/reactbits";
 import {
   ArrowRight,
@@ -152,6 +152,153 @@ function SectionHeader({ eyebrow, title, description, right }) {
   );
 }
 
+function WelcomeExperience({ onEnter }) {
+  const reduceMotion = useReducedMotion();
+  const [ready, setReady] = useState(Boolean(reduceMotion));
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setReady(true);
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setReady(true), 2300);
+    return () => window.clearTimeout(timer);
+  }, [reduceMotion]);
+
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => document.getElementById("enter-store")?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready]);
+
+  const instant = reduceMotion ? { duration: 0 } : undefined;
+
+  return (
+    <motion.section
+      className="welcome"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="welcome-title"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, y: "-2%" }}
+      transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.76, 0, 0.24, 1] }}
+    >
+      <div className="welcome__sun" aria-hidden="true" />
+      <div className="welcome__glow welcome__glow--coral" aria-hidden="true" />
+      <div className="welcome__glow welcome__glow--ocean" aria-hidden="true" />
+
+      <div className="welcome__layout">
+        <motion.div
+          className="welcome__copy"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={instant || { duration: 0.6, delay: 0.2 }}
+        >
+          <motion.span
+            className="welcome__eyebrow"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={instant || { duration: 0.65, delay: 0.45 }}
+          >
+            Desde el Caribe, para ti
+          </motion.span>
+
+          <div className="welcome__title-wrap">
+            <motion.span
+              className="welcome__script"
+              aria-hidden="true"
+              initial={{ opacity: 0, rotate: -7, scale: 0.9 }}
+              animate={{ opacity: 1, rotate: -4, scale: 1 }}
+              transition={instant || { duration: 0.75, delay: 0.8, ease: "easeOut" }}
+            >
+              Hola, sol
+            </motion.span>
+            <motion.h1
+              id="welcome-title"
+              initial={{ opacity: 0, y: 42 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={instant || { duration: 0.85, delay: 0.68, ease: [0.22, 1, 0.36, 1] }}
+            >
+              Bienvenida<br />a Asolea
+            </motion.h1>
+          </div>
+
+          <motion.p
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={instant || { duration: 0.7, delay: 1.22 }}
+          >
+            Una colección inspirada en el coral del atardecer, la profundidad del océano y la libertad de sentirte
+            increíble bajo el sol.
+          </motion.p>
+
+          <AnimatePresence>
+            {ready ? (
+              <motion.button
+                id="enter-store"
+                className="welcome__button"
+                type="button"
+                onClick={onEnter}
+                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={instant || { duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              >
+                Ir a comprar
+                <span className="welcome__button-icon" aria-hidden="true">
+                  <ArrowRight />
+                </span>
+              </motion.button>
+            ) : null}
+          </AnimatePresence>
+        </motion.div>
+
+        <div className="welcome__visual" aria-hidden="true">
+          <motion.figure
+            className="welcome__photo welcome__photo--main"
+            initial={{ clipPath: "inset(0 0 100% 0)", scale: 1.08 }}
+            animate={{ clipPath: "inset(0 0 0% 0)", scale: 1 }}
+            transition={instant || { duration: 1.25, delay: 0.18, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <img src={ASOLEA_ASSETS.welcomeIvory} alt="" />
+          </motion.figure>
+
+          <motion.figure
+            className="welcome__photo welcome__photo--accent"
+            initial={{ opacity: 0, y: 60, rotate: 5 }}
+            animate={{ opacity: 1, y: 0, rotate: 2 }}
+            transition={instant || { duration: 0.9, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <img src={ASOLEA_ASSETS.welcomeCoral} alt="" />
+          </motion.figure>
+
+          <motion.span
+            className="welcome__stamp"
+            initial={{ opacity: 0, scale: 0.65, rotate: -22 }}
+            animate={{ opacity: 1, scale: 1, rotate: -12 }}
+            transition={instant || { duration: 0.7, delay: 1.55, ease: "backOut" }}
+          >
+            <span>Resort · Swim · Sun</span>
+          </motion.span>
+        </div>
+      </div>
+
+      <motion.div
+        className="welcome__brand"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={instant || { duration: 0.6, delay: 1.7 }}
+        aria-hidden="true"
+      >
+        ASOLEA
+      </motion.div>
+    </motion.section>
+  );
+}
+
 function App() {
   const [filter, setFilter] = useState("Todos");
   const [cart, setCart] = useState(loadCart);
@@ -161,6 +308,7 @@ function App() {
   const [checkoutForm, setCheckoutForm] = useState(INITIAL_CHECKOUT_FORM);
   const [toast, setToast] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [introOpen, setIntroOpen] = useState(true);
 
   const productsById = useMemo(() => new Map(PRODUCTS.map((product) => [product.id, product])), []);
 
@@ -205,7 +353,8 @@ function App() {
   }, [filter]);
 
   const selectedProduct = productModal.productId ? productsById.get(productModal.productId) : null;
-  const activeOverlay = cartOpen || checkoutOpen || productModal.open;
+  const activeCommerceOverlay = cartOpen || checkoutOpen || productModal.open;
+  const activeOverlay = introOpen || activeCommerceOverlay;
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -423,8 +572,15 @@ function App() {
     setMobileNavOpen(false);
   }
 
+  function enterStore() {
+    setIntroOpen(false);
+    window.setTimeout(() => document.querySelector(".brand-mark")?.focus(), 800);
+  }
+
   return (
     <div className="page-shell">
+      <AnimatePresence>{introOpen ? <WelcomeExperience onEnter={enterStore} /> : null}</AnimatePresence>
+
       <header className="site-header">
         <div className="site-header__brand">
           <a className="brand-mark" href="#inicio" aria-label="Ir al inicio">
@@ -474,8 +630,8 @@ function App() {
 
           <div className="hero__content">
             <div className="hero__copy">
-              <span className="eyebrow">Resort luxury swimwear</span>
-              <h1>Asolea</h1>
+              <span className="eyebrow">Resort swimwear · Colombia</span>
+              <h1>El verano<br />te queda bien.</h1>
               <p className="hero__lead">
                 Descubre una colección diseñada para acompañarte en cada viaje, cada atardecer y cada instante bajo
                 el sol. Piezas elegantes, versátiles y atemporales, creadas para mujeres que disfrutan el verano con
@@ -484,11 +640,11 @@ function App() {
             </div>
 
             <div className="hero__actions">
-              <ClickSpark sparkColor="#c7a46a" sparkCount={12} sparkRadius={28} duration={420}>
+              <ClickSpark sparkColor="#f6b647" sparkCount={12} sparkRadius={28} duration={420}>
                 <StarBorder
                   as="button"
                   type="button"
-                  color="#c7a46a"
+                  color="#f6b647"
                   speed="3s"
                   className="star-border-button"
                   onClick={() => scrollToSection("destacados")}
@@ -758,7 +914,7 @@ function App() {
       </button>
 
       <AnimatePresence>
-        {activeOverlay ? (
+        {activeCommerceOverlay ? (
           <motion.button
             className="overlay"
             type="button"

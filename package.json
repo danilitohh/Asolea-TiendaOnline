@@ -34,6 +34,7 @@
     "three-stdlib": "^2.36.0"
   },
   "devDependencies": {
+    "@openai/sites-vite-plugin": "^0.2.0",
     "@vitejs/plugin-react": "^6.0.5",
     "vite": "^8.2.1"
   }
