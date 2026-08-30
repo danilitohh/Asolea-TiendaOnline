@@ -3,6 +3,7 @@ import {
   CATEGORY_TILES,
   CONFIG,
   FAQS,
+  HERO_NOTES,
   INSTAGRAM_POSTS,
   NEW_COLLECTION_IDS,
   PRODUCTS,
@@ -71,6 +72,7 @@ export const DEFAULT_CMS_CONTENT = {
       primaryTarget: "shop",
       secondaryLabel: "Ver nueva colección",
       secondaryTarget: "coleccion",
+      notes: [...HERO_NOTES],
     },
     {
       id: "tienda",
@@ -92,7 +94,7 @@ export const DEFAULT_CMS_CONTENT = {
       title: "Piezas pensadas para el viaje perfecto",
       description:
         "Una selección que mezcla marfil, arena, coral y azul océano para construir una colección serena, luminosa y muy visual.",
-      image: ASOLEA_ASSETS.enterizos,
+      interactionHint: "Arrastra para explorar · Selecciona una pieza para verla en detalle",
       productIds: [...NEW_COLLECTION_IDS],
     },
     {
@@ -113,6 +115,8 @@ export const DEFAULT_CMS_CONTENT = {
       title: "Una guía para elegir con confianza",
       description: "Compara tus medidas de busto, cintura y cadera antes de elegir. Si estás entre dos tallas, escríbenos por WhatsApp y te asesoramos.",
       image: ASOLEA_ASSETS.sizeGuide,
+      buttonLabel: "Necesito ayuda con mi talla",
+      openLabel: "Ver guía completa",
     },
     {
       id: "nosotros",
@@ -231,7 +235,7 @@ export function createSection(type) {
 
   if (type === "categories") return { ...common, items: [] };
   if (type === "products") return { ...common, productIds: [], tone: "ivory" };
-  if (type === "collection") return { ...common, image: ASOLEA_ASSETS.hero, productIds: [] };
+  if (type === "collection") return { ...common, interactionHint: "Arrastra para explorar · Selecciona una pieza para verla en detalle", productIds: [] };
   if (type === "about") return { ...common, image: ASOLEA_ASSETS.pareos, paragraphs: [common.description], imageSide: "right" };
   if (type === "faq") return { ...common, items: [] };
   if (type === "instagram") return { ...common, posts: [], buttonLabel: "Seguir la marca" };
@@ -243,10 +247,11 @@ export function createSection(type) {
       primaryTarget: "shop",
       secondaryLabel: "Conocer más",
       secondaryTarget: "nosotros",
+      notes: [...HERO_NOTES],
     };
   }
   if (type === "shop") return common;
-  if (type === "sizeGuide") return { ...common, image: ASOLEA_ASSETS.sizeGuide };
+  if (type === "sizeGuide") return { ...common, image: ASOLEA_ASSETS.sizeGuide, buttonLabel: "Necesito ayuda con mi talla", openLabel: "Ver guía completa" };
 
   return {
     ...common,

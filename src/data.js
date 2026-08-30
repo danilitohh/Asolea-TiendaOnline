@@ -49,7 +49,6 @@ export const CATEGORY_TILES = [
     eyebrow: "Todo",
     title: "Ver colección completa",
     image: ASOLEA_ASSETS.hero,
-    wide: true,
   },
   {
     filter: "Bikinis",

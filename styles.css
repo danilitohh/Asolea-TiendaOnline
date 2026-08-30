@@ -3774,6 +3774,37 @@ body {
   line-height: 1.6;
 }
 
+.page-shell .site-footer__subtitle {
+  display: block;
+  margin: -5px 0 10px;
+  color: var(--coral-deep);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.page-shell .site-footer__email {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--ocean-deep);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.page-shell .site-footer__email:hover {
+  color: var(--coral-deep);
+}
+
+.page-shell .band--instagram .section-head h2,
+.page-shell .band--instagram .section-head p {
+  color: #fff9f2;
+}
+
+.page-shell .band--instagram .section-head .eyebrow {
+  color: var(--gold);
+}
+
 .page-shell .site-footer__links {
   color: rgba(6, 59, 76, 0.76);
   font-size: 12px;

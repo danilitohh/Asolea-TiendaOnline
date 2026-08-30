@@ -291,7 +291,7 @@ function SectionEditor({ section, products, onChange, onDelete }) {
         <TextField label="Nombre en el menú" value={section.navLabel || ""} onChange={(navLabel) => patch({ navLabel })} />
         <TextField label="Texto superior" value={section.eyebrow || ""} onChange={(eyebrow) => patch({ eyebrow })} />
         <TextField label="Título" value={section.title || ""} onChange={(title) => patch({ title })} multiline rows={3} />
-        {section.type !== "about" ? (
+        {section.type !== "about" && section.type !== "instagram" ? (
           <TextField label="Descripción" value={section.description || ""} onChange={(description) => patch({ description })} multiline rows={4} wide />
         ) : null}
 
@@ -302,23 +302,42 @@ function SectionEditor({ section, products, onChange, onDelete }) {
             <TextField label="Destino principal" value={section.primaryTarget || ""} onChange={(primaryTarget) => patch({ primaryTarget })} />
             <TextField label="Botón secundario" value={section.secondaryLabel || ""} onChange={(secondaryLabel) => patch({ secondaryLabel })} />
             <TextField label="Destino secundario" value={section.secondaryTarget || ""} onChange={(secondaryTarget) => patch({ secondaryTarget })} />
+            <TextField label="Notas inferiores" value={(section.notes || []).join("\n")} onChange={(value) => patch({ notes: value.split("\n").map((item) => item.trim()).filter(Boolean) })} multiline rows={4} hint="Una característica por línea." wide />
           </>
         ) : null}
 
-        {section.type === "collection" || section.type === "about" || section.type === "custom" || section.type === "sizeGuide" ? (
+        {section.type === "about" || section.type === "custom" || section.type === "sizeGuide" ? (
           <ImageField label="Imagen de la sección" value={section.image || ""} onChange={(image) => patch({ image })} />
         ) : null}
 
+        {section.type === "products" ? (
+          <Field label="Color de fondo"><select value={section.tone || "ivory"} onChange={(event) => patch({ tone: event.target.value })}><option value="ivory">Marfil</option><option value="sand">Arena</option></select></Field>
+        ) : null}
+
+        {section.type === "sizeGuide" ? (
+          <>
+            <TextField label="Texto del botón de ayuda" value={section.buttonLabel || ""} onChange={(buttonLabel) => patch({ buttonLabel })} />
+            <TextField label="Texto para ampliar la guía" value={section.openLabel || ""} onChange={(openLabel) => patch({ openLabel })} />
+          </>
+        ) : null}
+
+        {section.type === "collection" ? (
+          <TextField label="Instrucción del carrusel" value={section.interactionHint || ""} onChange={(interactionHint) => patch({ interactionHint })} wide />
+        ) : null}
+
         {section.type === "about" ? (
-          <TextField
-            label="Párrafos"
-            value={(section.paragraphs || []).join("\n\n")}
-            onChange={(value) => patch({ paragraphs: value.split(/\n\s*\n/).filter(Boolean) })}
-            multiline
-            rows={12}
-            hint="Separa cada párrafo dejando una línea vacía."
-            wide
-          />
+          <>
+            <TextField
+              label="Párrafos"
+              value={(section.paragraphs || []).join("\n\n")}
+              onChange={(value) => patch({ paragraphs: value.split(/\n\s*\n/).filter(Boolean) })}
+              multiline
+              rows={12}
+              hint="Separa cada párrafo dejando una línea vacía."
+              wide
+            />
+            <Field label="Posición de la imagen"><select value={section.imageSide || "right"} onChange={(event) => patch({ imageSide: event.target.value })}><option value="right">Derecha</option><option value="left">Izquierda</option></select></Field>
+          </>
         ) : null}
 
         {section.type === "custom" ? (
@@ -360,7 +379,7 @@ function SectionEditor({ section, products, onChange, onDelete }) {
 
       {section.type === "categories" ? (
         <div className="admin-subeditor">
-          <div className="admin-subeditor__head"><div><span className="admin-kicker">Tarjetas</span><h3>Categorías</h3></div><button className="admin-button admin-button--soft admin-button--small" type="button" onClick={() => patch({ items: [...(section.items || []), { filter: "Todos", eyebrow: "Categoría", title: "Nueva categoría", image: "", wide: false }] })}><Plus /> Añadir</button></div>
+          <div className="admin-subeditor__head"><div><span className="admin-kicker">Tarjetas</span><h3>Categorías</h3></div><button className="admin-button admin-button--soft admin-button--small" type="button" onClick={() => patch({ items: [...(section.items || []), { filter: "Todos", eyebrow: "Categoría", title: "Nueva categoría", image: "" }] })}><Plus /> Añadir</button></div>
           <div className="admin-repeat-list">
             {(section.items || []).map((item, index) => (
               <article className="admin-repeat-item" key={`${item.title}-${index}`}>
@@ -368,8 +387,7 @@ function SectionEditor({ section, products, onChange, onDelete }) {
                 <div className="admin-form-grid">
                   <TextField label="Etiqueta" value={item.eyebrow || ""} onChange={(eyebrow) => updateListItem("items", index, { ...item, eyebrow })} />
                   <TextField label="Título" value={item.title || ""} onChange={(title) => updateListItem("items", index, { ...item, title })} />
-                  <TextField label="Filtro" value={item.filter || ""} onChange={(filter) => updateListItem("items", index, { ...item, filter })} />
-                  <Field label="Formato"><select value={item.wide ? "wide" : "normal"} onChange={(event) => updateListItem("items", index, { ...item, wide: event.target.value === "wide" })}><option value="normal">Normal</option><option value="wide">Ancha</option></select></Field>
+                  <Field label="Filtro"><select value={item.filter || "Todos"} onChange={(event) => updateListItem("items", index, { ...item, filter: event.target.value })}>{["Todos", ...new Set(products.map((product) => product.category).filter(Boolean))].map((category) => <option value={category} key={category}>{category}</option>)}</select></Field>
                   <ImageField label="Imagen" value={item.image || ""} onChange={(image) => updateListItem("items", index, { ...item, image })} />
                 </div>
               </article>
@@ -394,6 +412,7 @@ function SectionEditor({ section, products, onChange, onDelete }) {
 
       {section.type === "instagram" ? (
         <div className="admin-subeditor">
+          <div className="admin-form-grid"><TextField label="Texto del botón de Instagram" value={section.buttonLabel || ""} onChange={(buttonLabel) => patch({ buttonLabel })} wide /></div>
           <div className="admin-subeditor__head"><div><span className="admin-kicker">Galería</span><h3>Publicaciones</h3></div><button className="admin-button admin-button--soft admin-button--small" type="button" onClick={() => patch({ posts: [...(section.posts || []), { id: createCmsId("post"), title: "Nueva publicación", caption: "Descripción", image: "" }] })}><Plus /> Añadir</button></div>
           <div className="admin-repeat-list">
             {(section.posts || []).map((item, index) => (
@@ -430,7 +449,7 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
         {products.map((item) => <button className={item.id === product.id ? "is-active" : ""} type="button" key={item.id} onClick={() => onSelect(item.id)}><img src={item.images?.[0]} alt="" /><span><strong>{item.name}</strong><small>{item.category}</small></span><ChevronRight /></button>)}
       </aside>
       <EditorCard eyebrow="Catálogo" title={product.name} description="La información se actualiza en tarjetas, filtros, detalle y carrito.">
-        <div className="admin-editor__toolbar"><span className={`admin-stock-pill ${product.status === "soon" ? "is-soon" : stock === 0 ? "is-soldout" : "is-available"}`}>{product.status === "soon" ? "Próximamente" : stock === 0 ? "Agotado · Por encargo" : `${stock} unidades`}</span><button className="admin-button admin-button--danger admin-button--small" type="button" onClick={() => onDelete(product.id)}><Trash2 /> Eliminar producto</button></div>
+        <div className="admin-editor__toolbar"><Toggle checked={Boolean(product.featured)} onChange={(featured) => patch({ featured })} label={product.featured ? "Destacado" : "Sin destacar"} /><span className={`admin-stock-pill ${product.status === "soon" ? "is-soon" : stock === 0 ? "is-soldout" : "is-available"}`}>{product.status === "soon" ? "Próximamente" : stock === 0 ? "Agotado · Por encargo" : `${stock} unidades`}</span><button className="admin-button admin-button--danger admin-button--small" type="button" onClick={() => onDelete(product.id)}><Trash2 /> Eliminar producto</button></div>
         <div className="admin-form-grid">
           <TextField label="Nombre" value={product.name} onChange={(name) => patch({ name })} />
           <TextField label="Identificador" value={product.id} onChange={(id) => patch({ id: id.replace(/[^a-zA-Z0-9-_]/g, "-") })} />
@@ -441,7 +460,8 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
           <TextField label="Descripción" value={product.description} onChange={(description) => patch({ description })} multiline rows={5} wide />
           <TextField label="Colores" value={(product.colors || []).join(", ")} onChange={(value) => patch({ colors: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separados por comas." />
           <TextField label="Tallas" value={(product.sizes || []).join(", ")} onChange={(value) => patch({ sizes: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separadas por comas." />
-          <TextField label="Imágenes" value={(product.images || []).join("\n")} onChange={(value) => patch({ images: value.split("\n").map((item) => item.trim()).filter(Boolean) })} multiline rows={6} hint="Una URL por línea. La primera es la portada." wide />
+          <ImageField label="Imagen principal" value={product.images?.[0] || ""} onChange={(image) => patch({ images: [image, ...(product.images || []).slice(1)].filter(Boolean) })} />
+          <TextField label="Imágenes adicionales" value={(product.images || []).slice(1).join("\n")} onChange={(value) => patch({ images: [product.images?.[0], ...value.split("\n").map((item) => item.trim())].filter(Boolean) })} multiline rows={5} hint="Una URL por línea para la galería del producto." wide />
         </div>
       </EditorCard>
     </div>
@@ -493,6 +513,44 @@ function OrdersEditor({ orders, loading, updatingId, onRefresh, onUpdate }) {
       </div>
     </EditorCard>
   );
+}
+
+function validateContentForPublish(content) {
+  const sections = Array.isArray(content.sections) ? content.sections : [];
+  const products = Array.isArray(content.products) ? content.products : [];
+  const sectionIds = sections.map((section) => String(section.id || "").trim());
+  const productIds = products.map((product) => String(product.id || "").trim());
+  const duplicateSection = sectionIds.find((id, index) => id && sectionIds.indexOf(id) !== index);
+  const duplicateProduct = productIds.find((id, index) => id && productIds.indexOf(id) !== index);
+
+  if (sectionIds.some((id) => !id)) return "Todas las secciones necesitan un identificador.";
+  if (duplicateSection) return `El identificador de sección “${duplicateSection}” está repetido.`;
+  if (productIds.some((id) => !id)) return "Todos los productos necesitan un identificador.";
+  if (duplicateProduct) return `El identificador de producto “${duplicateProduct}” está repetido.`;
+
+  for (const product of products) {
+    if (!String(product.name || "").trim()) return "Todos los productos necesitan un nombre.";
+    if (!String(product.category || "").trim()) return `${product.name} necesita una categoría.`;
+    if (!product.images?.[0]) return `${product.name} necesita una imagen principal.`;
+    if (product.status !== "soon" && (!Number.isFinite(Number(product.price)) || Number(product.price) < 0)) return `${product.name} necesita un precio válido.`;
+    if (!Number.isFinite(Number(product.stock)) || Number(product.stock) < 0) return `${product.name} tiene un inventario inválido.`;
+  }
+
+  const productIdSet = new Set(productIds);
+  const categorySet = new Set(["Todos", ...products.map((product) => product.category).filter(Boolean)]);
+  for (const section of sections) {
+    const missingProduct = (section.productIds || []).find((id) => !productIdSet.has(id));
+    if (missingProduct) return `La sección “${section.title || section.id}” contiene un producto que ya no existe.`;
+    if (section.type === "categories") {
+      const invalidFilter = (section.items || []).find((item) => !categorySet.has(item.filter));
+      if (invalidFilter) return `La categoría “${invalidFilter.title || "Sin título"}” usa un filtro que no existe en los productos.`;
+    }
+  }
+
+  if (!content.branding?.wordmark) return "Agrega el logo principal de Asolea.";
+  if (!content.branding?.whatsappNumber) return "Configura el número de WhatsApp de la tienda.";
+  if (!content.payment?.qrImage && !content.payment?.accountNumber && !content.payment?.brebKey) return "Configura al menos un método de pago: QR, cuenta o llave Bre-B.";
+  return "";
 }
 
 function AdminDashboard({ user, initialContent, onLogout }) {
@@ -576,6 +634,11 @@ function AdminDashboard({ user, initialContent, onLogout }) {
   }
 
   async function save() {
+    const validationError = validateContentForPublish(content);
+    if (validationError) {
+      setNotice(validationError);
+      return;
+    }
     setSaving(true);
     setNotice("");
     try {

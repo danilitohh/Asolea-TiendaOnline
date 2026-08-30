@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnimatedContent, FadeContent } from "@appletosolutions/reactbits";
 import {
@@ -310,6 +310,7 @@ function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(true);
   const [instagramIndex, setInstagramIndex] = useState(0);
+  const introDismissedRef = useRef(false);
 
   const productsById = useMemo(() => new Map(content.products.map((product) => [product.id, product])), [content.products]);
 
@@ -360,7 +361,7 @@ function App() {
       .then((nextContent) => {
         if (!mounted) return;
         setContent(nextContent);
-        setIntroOpen(nextContent.welcome.enabled !== false);
+        if (!introDismissedRef.current) setIntroOpen(nextContent.welcome.enabled !== false);
       })
       .catch(() => null);
 
@@ -632,6 +633,7 @@ function App() {
   }
 
   function enterStore() {
+    introDismissedRef.current = true;
     setIntroOpen(false);
     window.setTimeout(() => document.querySelector(".cms-page-main")?.focus({ preventScroll: true }), 800);
   }
@@ -683,7 +685,7 @@ function App() {
               {section.secondaryLabel ? <button className="button button--light" type="button" onClick={() => scrollToSection(section.secondaryTarget)}>{section.secondaryLabel}</button> : null}
             </div>
             <ul className="hero__notes" aria-label="Características de Asolea">
-              {HERO_NOTES.map((note) => <li key={note}>{note}</li>)}
+              {(section.notes || HERO_NOTES).map((note) => <li key={note}>{note}</li>)}
             </ul>
           </div>
         </section>
@@ -730,7 +732,7 @@ function App() {
             </div>
             <div className="collection-gallery__description">
               <p>{section.description}</p>
-              <span>Arrastra para explorar · Selecciona una pieza para verla en detalle</span>
+              {section.interactionHint ? <span>{section.interactionHint}</span> : null}
             </div>
           </div>
           <div className="collection-gallery__stage">
@@ -780,8 +782,8 @@ function App() {
       return (
         <section className="band band--size-guide" id={section.id} key={section.id}>
           <div className="shell size-guide-layout">
-            <div className="size-guide-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p><button className="button button--dark" type="button" onClick={() => sendSupportMessage()}>Necesito ayuda con mi talla<MessageCircle /></button></div>
-            <button className="size-guide-layout__visual" type="button" onClick={() => window.open(section.image, "_blank", "noopener,noreferrer")} aria-label="Abrir guía de tallas en tamaño completo"><img src={section.image} alt="Guía de tallas Asolea con medidas de busto, cintura y cadera" loading="lazy" /><span>Ver guía completa <ZoomIn /></span></button>
+            <div className="size-guide-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p><button className="button button--dark" type="button" onClick={() => sendSupportMessage()}>{section.buttonLabel || "Necesito ayuda con mi talla"}<MessageCircle /></button></div>
+            <button className="size-guide-layout__visual" type="button" onClick={() => window.open(section.image, "_blank", "noopener,noreferrer")} aria-label="Abrir guía de tallas en tamaño completo"><img src={section.image} alt="Guía de tallas Asolea con medidas de busto, cintura y cadera" loading="lazy" /><span>{section.openLabel || "Ver guía completa"} <ZoomIn /></span></button>
           </div>
         </section>
       );
@@ -1167,7 +1169,9 @@ function App() {
         <div className="shell site-footer__inner">
           <div>
             <strong className="brand-mark brand-mark--footer"><img className="brand-logo brand-logo--footer" src={content.branding.wordmark || ASOLEA_ASSETS.wordmark} alt={content.branding.name} /></strong>
+            {content.branding.subtitle ? <span className="site-footer__subtitle">{content.branding.subtitle}</span> : null}
             <p>{content.branding.footerText}</p>
+            {content.branding.email ? <a className="site-footer__email" href={`mailto:${content.branding.email}`}>{content.branding.email}</a> : null}
           </div>
           <div className="site-footer__links">
             {content.sections.filter((section) => section.enabled !== false && section.navLabel).slice(0, 4).map((section) => <a href={`#${section.id}`} key={section.id}>{section.navLabel}</a>)}
