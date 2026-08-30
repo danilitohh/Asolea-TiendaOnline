@@ -608,7 +608,7 @@ function App() {
 
   function enterStore() {
     setIntroOpen(false);
-    window.setTimeout(() => document.querySelector(".brand-mark")?.focus(), 800);
+    window.setTimeout(() => document.querySelector(".cms-page-main")?.focus({ preventScroll: true }), 800);
   }
 
   function renderTitle(title) {
@@ -807,7 +807,7 @@ function App() {
         </button>
       </header>
 
-      <main className="cms-page-main">
+      <main className="cms-page-main" tabIndex={-1}>
         {content.sections.filter((section) => section.enabled !== false).map(renderSection)}
       </main>
 

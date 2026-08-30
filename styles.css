@@ -3804,6 +3804,10 @@ body {
 }
 
 /* Compact storefront scale */
+.page-shell .cms-page-main:focus {
+  outline: none;
+}
+
 .page-shell .shell,
 .page-shell .hero__content {
   width: min(1160px, calc(100% - 48px));
