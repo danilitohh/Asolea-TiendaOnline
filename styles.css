@@ -2331,19 +2331,17 @@ body {
 
 .brand-logo {
   display: block;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .brand-logo--header {
-  width: 62px;
-  box-shadow: 0 7px 20px rgba(6, 59, 76, 0.12);
+  width: 138px;
+  aspect-ratio: 670 / 425;
 }
 
 .brand-logo--footer {
-  width: 108px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
+  width: 168px;
+  aspect-ratio: 670 / 425;
 }
 
 .brand-subtitle {
@@ -3054,11 +3052,12 @@ body {
   top: 9%;
   left: 5%;
   display: grid;
-  width: 126px;
-  height: 126px;
+  width: 176px;
+  height: 112px;
+  padding: 13px 16px;
   place-items: center;
   border: 1px solid rgba(6, 59, 76, 0.34);
-  border-radius: 50%;
+  border-radius: 22px;
   color: var(--ocean-deep);
   background: rgba(255, 249, 242, 0.83);
   box-shadow: 0 13px 30px rgba(6, 59, 76, 0.11);
@@ -3068,8 +3067,7 @@ body {
 .welcome__stamp img {
   width: 100%;
   height: 100%;
-  border-radius: inherit;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .welcome__stamp::after {
@@ -3414,8 +3412,9 @@ body {
   .welcome__stamp {
     top: 4%;
     left: 5%;
-    width: 88px;
-    height: 88px;
+    width: 148px;
+    height: 94px;
+    padding: 10px 13px;
     color: var(--ocean-deep);
   }
 
@@ -3470,8 +3469,12 @@ body {
   }
 
   .welcome__stamp {
-    width: 78px;
-    height: 78px;
+    width: 132px;
+    height: 84px;
+  }
+
+  .brand-logo--header {
+    width: 120px;
   }
 }
 

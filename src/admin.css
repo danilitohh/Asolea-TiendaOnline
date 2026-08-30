@@ -84,16 +84,13 @@
 
 .admin-brand-logo {
   display: block;
-  width: 88px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 12px 32px rgba(2, 30, 39, 0.22);
+  width: 160px;
+  aspect-ratio: 670 / 425;
+  object-fit: contain;
 }
 
 .admin-brand-logo--sidebar {
-  width: 54px;
-  box-shadow: 0 8px 20px rgba(2, 30, 39, 0.25);
+  width: 104px;
 }
 
 .admin-login__brand span,

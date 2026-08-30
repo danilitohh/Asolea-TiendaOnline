@@ -145,7 +145,7 @@ function LoginScreen({ onLogin, configured, error: initialError }) {
       <div className="admin-login__orb admin-login__orb--water" aria-hidden="true" />
       <section className="admin-login__panel">
         <div className="admin-login__brand">
-          <img className="admin-brand-logo" src={ASOLEA_ASSETS.logo} alt="Asolea" />
+          <img className="admin-brand-logo" src={ASOLEA_ASSETS.wordmark} alt="Asolea" />
           <strong>Administrador</strong>
         </div>
         <div>
@@ -184,7 +184,7 @@ function BrandingEditor({ content, updateBranding }) {
   return (
     <EditorCard eyebrow="Configuración general" title="Identidad y contacto" description="Estos datos se usan en la navegación, el pie de página y los enlaces de contacto.">
       <div className="admin-form-grid">
-        <ImageField label="Logo de la marca" value={branding.logo || ASOLEA_ASSETS.logo} onChange={(logo) => updateBranding({ logo })} wide />
+        <ImageField label="Logo principal" value={branding.wordmark || ASOLEA_ASSETS.wordmark} onChange={(wordmark) => updateBranding({ wordmark })} wide />
         <TextField label="Nombre de la marca" value={branding.name} onChange={(name) => updateBranding({ name })} />
         <TextField label="Subtítulo" value={branding.subtitle} onChange={(subtitle) => updateBranding({ subtitle })} />
         <TextField label="WhatsApp" value={branding.whatsappNumber} onChange={(whatsappNumber) => updateBranding({ whatsappNumber })} hint="Incluye el indicativo del país, solo números." />
@@ -496,7 +496,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
   return (
     <div className="admin-shell">
       <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
-        <div className="admin-sidebar__brand"><img className="admin-brand-logo admin-brand-logo--sidebar" src={content.branding.logo || ASOLEA_ASSETS.logo} alt={content.branding.name || "Asolea"} /><strong>Administrador</strong></div>
+        <div className="admin-sidebar__brand"><img className="admin-brand-logo admin-brand-logo--sidebar" src={content.branding.wordmark || ASOLEA_ASSETS.wordmark} alt={content.branding.name || "Asolea"} /><strong>Administrador</strong></div>
         <button className="admin-sidebar__close" type="button" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú"><X /></button>
         <nav>
           <span className="admin-sidebar__label">General</span>

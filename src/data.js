@@ -6,6 +6,7 @@ import categoryAccessories from "../assets/category-accessories.png";
 import welcomeIvory from "../assets/welcome-ivory.jpg";
 import welcomeCoral from "../assets/welcome-coral.jpg";
 import asoleaLogo from "../assets/asolea-logo.jpg";
+import asoleaWordmark from "../assets/asolea-logo-wordmark.png";
 
 export const ASOLEA_ASSETS = {
   hero: heroSunset,
@@ -16,6 +17,7 @@ export const ASOLEA_ASSETS = {
   welcomeIvory,
   welcomeCoral,
   logo: asoleaLogo,
+  wordmark: asoleaWordmark,
 };
 
 export const CONFIG = {
