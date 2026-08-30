@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AnimatedContent, ClickSpark, FadeContent, StarBorder } from "@appletosolutions/reactbits";
+import { AnimatedContent, FadeContent } from "@appletosolutions/reactbits";
 import {
   ArrowRight,
   CheckCircle2,
@@ -634,11 +634,9 @@ function App() {
             </div>
             <div className="hero__actions">
               {section.primaryLabel ? (
-                <ClickSpark sparkColor="#f6b647" sparkCount={12} sparkRadius={28} duration={420}>
-                  <StarBorder as="button" type="button" color="#f6b647" speed="3s" className="star-border-button" onClick={() => scrollToSection(section.primaryTarget)}>
-                    {section.primaryLabel}<span className="icon-slot" aria-hidden="true"><ArrowRight /></span>
-                  </StarBorder>
-                </ClickSpark>
+                <button className="button button--primary" type="button" onClick={() => scrollToSection(section.primaryTarget)}>
+                  {section.primaryLabel}<span className="icon-slot" aria-hidden="true"><ArrowRight /></span>
+                </button>
               ) : null}
               {section.secondaryLabel ? <button className="button button--light" type="button" onClick={() => scrollToSection(section.secondaryTarget)}>{section.secondaryLabel}</button> : null}
             </div>

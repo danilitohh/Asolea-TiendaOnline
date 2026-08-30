@@ -3478,6 +3478,290 @@ body {
   }
 }
 
+/* Editorial typography and control system */
+.page-shell .button,
+.page-shell .card-action,
+.page-shell .icon-button,
+.page-shell .segmented-control__item,
+.page-shell .product-card__badge,
+.page-shell .chip,
+.page-shell .status,
+.page-shell .price {
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+.page-shell .button {
+  min-height: 48px;
+  padding: 0 21px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.page-shell .button .icon-slot svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+
+.page-shell .button--primary {
+  border-color: var(--coral);
+  color: #fff;
+  background: var(--coral);
+  box-shadow: 0 12px 28px rgba(217, 82, 72, 0.24);
+}
+
+.page-shell .button--primary:hover {
+  border-color: var(--coral-deep);
+  color: #fff;
+  background: var(--coral-deep);
+  box-shadow: 0 15px 30px rgba(217, 82, 72, 0.28);
+}
+
+.page-shell .hero__actions {
+  align-items: center;
+}
+
+.page-shell .hero__actions .button {
+  min-width: 190px;
+}
+
+.page-shell .hero .button--light {
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+}
+
+.page-shell .hero .button--light:hover {
+  border-color: rgba(255, 255, 255, 0.68);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.page-shell .product-card__badge {
+  top: 13px;
+  right: auto;
+  left: 13px;
+  width: max-content;
+  max-width: calc(100% - 26px);
+  min-height: 27px;
+  padding: 0 11px;
+  border: 1px solid rgba(6, 59, 76, 0.08);
+  color: rgba(6, 59, 76, 0.78);
+  background: rgba(255, 249, 242, 0.9);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.025em;
+  box-shadow: 0 7px 20px rgba(6, 59, 76, 0.09);
+}
+
+.page-shell .product-card__category {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.page-shell .product-card__title {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.page-shell .product-card__description {
+  color: rgba(6, 59, 76, 0.64);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.page-shell .chip {
+  min-height: 26px;
+  padding: 0 9px;
+  color: rgba(6, 59, 76, 0.72);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.page-shell .product-card__footer > div:first-child {
+  min-width: 0;
+}
+
+.page-shell .product-card__footer > div:last-child {
+  flex: 0 0 auto;
+}
+
+.page-shell .price {
+  color: var(--ocean-deep);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.page-shell .status {
+  gap: 7px;
+  margin-top: 4px;
+  color: rgba(6, 59, 76, 0.62);
+  font-size: 10.5px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+
+.page-shell .status::before {
+  width: 7px;
+  height: 7px;
+}
+
+.page-shell .card-action {
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid rgba(240, 111, 95, 0.18);
+  border-radius: 12px;
+  color: var(--coral-deep);
+  background: rgba(240, 111, 95, 0.09);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.page-shell .card-action:hover {
+  border-color: rgba(240, 111, 95, 0.32);
+  color: #fff;
+  background: var(--coral);
+}
+
+.page-shell .product-card .icon-button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid rgba(6, 59, 76, 0.12);
+  color: #fff;
+  background: var(--ocean-deep);
+  box-shadow: none;
+}
+
+.page-shell .product-card .icon-button:hover {
+  border-color: var(--coral);
+  color: #fff;
+  background: var(--coral);
+}
+
+.page-shell .product-card .icon-button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+
+.page-shell .product-grid--compact .product-card__title {
+  font-size: 19px;
+  line-height: 1.04;
+}
+
+.page-shell .product-grid--compact .price {
+  font-size: 14px;
+}
+
+.page-shell .product-grid--compact .product-card__footer {
+  width: 100%;
+  gap: 9px;
+}
+
+.page-shell .product-grid--compact .product-card__footer > div:last-child {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  gap: 7px !important;
+  width: 100%;
+}
+
+.page-shell .product-grid--compact .card-action {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 8px;
+}
+
+.page-shell .product-grid--compact .icon-button {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+}
+
+.page-shell .segmented-control__item {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .page-shell .hero__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 280px);
+    gap: 9px;
+    width: 100%;
+  }
+
+  .page-shell .hero__actions .button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-shell .product-grid--shop .price,
+  .page-shell .product-grid--compact .price {
+    font-size: 12px;
+  }
+
+  .page-shell .product-grid--shop .product-card__category,
+  .page-shell .product-grid--compact .product-card__category {
+    font-size: 9px;
+  }
+
+  .page-shell .product-grid--shop .product-card__title,
+  .page-shell .product-grid--compact .product-card__title {
+    font-size: 17px;
+  }
+
+  .page-shell .product-grid--shop .product-card__footer,
+  .page-shell .product-grid--compact .product-card__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34px;
+    gap: 5px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .page-shell .product-grid--shop .product-card__footer > div:last-child,
+  .page-shell .product-grid--compact .product-card__footer > div:last-child {
+    display: grid !important;
+    grid-template-columns: 34px;
+    gap: 0 !important;
+    width: 34px;
+    justify-self: end;
+  }
+
+  .page-shell .product-grid--shop .icon-button,
+  .page-shell .product-grid--compact .icon-button {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .welcome__sun,
   .category-tile img,
