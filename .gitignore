@@ -7,3 +7,6 @@ qa-*.png
 nosotros.png
 script.js
 *.log
+.vercel
+.env*
+!.env.example

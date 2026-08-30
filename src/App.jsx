@@ -18,19 +18,13 @@ import {
   ZoomIn,
 } from "lucide-react";
 import {
-  CATEGORY_TILES,
   CONFIG,
-  FEATURED_IDS,
-  FAQS,
-  FILTERS,
   HERO_NOTES,
-  ASOLEA_ASSETS,
-  INSTAGRAM_POSTS,
-  NEW_COLLECTION_IDS,
-  PRODUCTS,
   formatMoney,
   getColorHex,
 } from "./data";
+import { normalizeCmsContent } from "./cmsDefaults";
+import { loadCmsContent } from "./cmsClient";
 
 const STORAGE_KEY = "asolea-cart-v1";
 const THANK_YOU_MESSAGE =
@@ -87,16 +81,16 @@ function getVariantLabel(item) {
   return parts.length ? parts.join(" · ") : "Sin variante";
 }
 
-function buildWhatsAppUrl(message) {
-  if (CONFIG.whatsappNumber) {
-    return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+function buildWhatsAppUrl(message, branding = CONFIG) {
+  if (branding.whatsappNumber) {
+    return `https://wa.me/${String(branding.whatsappNumber).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
   }
 
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
-function buildEmailUrl(message) {
-  const recipient = CONFIG.email || "";
+function buildEmailUrl(message, branding = CONFIG) {
+  const recipient = branding.email || "";
   const subject = "Pedido Asolea";
   return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 }
@@ -152,7 +146,7 @@ function SectionHeader({ eyebrow, title, description, right }) {
   );
 }
 
-function WelcomeExperience({ onEnter }) {
+function WelcomeExperience({ onEnter, content, brandName }) {
   const reduceMotion = useReducedMotion();
   const [ready, setReady] = useState(Boolean(reduceMotion));
 
@@ -204,7 +198,7 @@ function WelcomeExperience({ onEnter }) {
             animate={{ opacity: 1, y: 0 }}
             transition={instant || { duration: 0.65, delay: 0.45 }}
           >
-            Desde el Caribe, para ti
+            {content.eyebrow}
           </motion.span>
 
           <div className="welcome__title-wrap">
@@ -215,7 +209,7 @@ function WelcomeExperience({ onEnter }) {
               animate={{ opacity: 1, rotate: -4, scale: 1 }}
               transition={instant || { duration: 0.75, delay: 0.8, ease: "easeOut" }}
             >
-              Hola, sol
+              {content.script}
             </motion.span>
             <motion.h1
               id="welcome-title"
@@ -223,7 +217,9 @@ function WelcomeExperience({ onEnter }) {
               animate={{ opacity: 1, y: 0 }}
               transition={instant || { duration: 0.85, delay: 0.68, ease: [0.22, 1, 0.36, 1] }}
             >
-              Bienvenida<br />a Asolea
+              {String(content.title || "").split("\n").map((line, index) => (
+                <span key={`${line}-${index}`}>{line}{index < String(content.title || "").split("\n").length - 1 ? <br /> : null}</span>
+              ))}
             </motion.h1>
           </div>
 
@@ -232,8 +228,7 @@ function WelcomeExperience({ onEnter }) {
             animate={{ opacity: 1, y: 0 }}
             transition={instant || { duration: 0.7, delay: 1.22 }}
           >
-            Una colección inspirada en el coral del atardecer, la profundidad del océano y la libertad de sentirte
-            increíble bajo el sol.
+            {content.description}
           </motion.p>
 
           <AnimatePresence>
@@ -247,7 +242,7 @@ function WelcomeExperience({ onEnter }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={instant || { duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               >
-                Ir a comprar
+                {content.buttonLabel}
                 <span className="welcome__button-icon" aria-hidden="true">
                   <ArrowRight />
                 </span>
@@ -263,7 +258,7 @@ function WelcomeExperience({ onEnter }) {
             animate={{ clipPath: "inset(0 0 0% 0)", scale: 1 }}
             transition={instant || { duration: 1.25, delay: 0.18, ease: [0.76, 0, 0.24, 1] }}
           >
-            <img src={ASOLEA_ASSETS.welcomeIvory} alt="" />
+            <img src={content.mainImage} alt="" />
           </motion.figure>
 
           <motion.figure
@@ -272,7 +267,7 @@ function WelcomeExperience({ onEnter }) {
             animate={{ opacity: 1, y: 0, rotate: 2 }}
             transition={instant || { duration: 0.9, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
           >
-            <img src={ASOLEA_ASSETS.welcomeCoral} alt="" />
+            <img src={content.accentImage} alt="" />
           </motion.figure>
 
           <motion.span
@@ -281,7 +276,7 @@ function WelcomeExperience({ onEnter }) {
             animate={{ opacity: 1, scale: 1, rotate: -12 }}
             transition={instant || { duration: 0.7, delay: 1.55, ease: "backOut" }}
           >
-            <span>Resort · Swim · Sun</span>
+            <span>{content.stamp}</span>
           </motion.span>
         </div>
       </div>
@@ -293,13 +288,14 @@ function WelcomeExperience({ onEnter }) {
         transition={instant || { duration: 0.6, delay: 1.7 }}
         aria-hidden="true"
       >
-        ASOLEA
+        {String(brandName || "Asolea").toUpperCase()}
       </motion.div>
     </motion.section>
   );
 }
 
 function App() {
+  const [content, setContent] = useState(() => normalizeCmsContent());
   const [filter, setFilter] = useState("Todos");
   const [cart, setCart] = useState(loadCart);
   const [cartOpen, setCartOpen] = useState(false);
@@ -310,7 +306,7 @@ function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(true);
 
-  const productsById = useMemo(() => new Map(PRODUCTS.map((product) => [product.id, product])), []);
+  const productsById = useMemo(() => new Map(content.products.map((product) => [product.id, product])), [content.products]);
 
   const cartItems = useMemo(
     () =>
@@ -334,27 +330,37 @@ function App() {
 
   const subtotal = useMemo(() => cartItems.reduce((total, item) => total + item.lineTotal, 0), [cartItems]);
 
-  const featuredProducts = useMemo(
-    () => FEATURED_IDS.map((id) => productsById.get(id)).filter(Boolean),
-    [productsById],
-  );
-
-  const newCollectionProducts = useMemo(
-    () => NEW_COLLECTION_IDS.map((id) => productsById.get(id)).filter(Boolean),
-    [productsById],
-  );
-
   const filteredProducts = useMemo(() => {
     if (filter === "Todos") {
-      return PRODUCTS;
+      return content.products;
     }
 
-    return PRODUCTS.filter((product) => product.category === filter);
-  }, [filter]);
+    return content.products.filter((product) => product.category === filter);
+  }, [content.products, filter]);
+
+  const filters = useMemo(
+    () => ["Todos", ...new Set(content.products.map((product) => product.category).filter(Boolean))],
+    [content.products],
+  );
 
   const selectedProduct = productModal.productId ? productsById.get(productModal.productId) : null;
   const activeCommerceOverlay = cartOpen || checkoutOpen || productModal.open;
   const activeOverlay = introOpen || activeCommerceOverlay;
+
+  useEffect(() => {
+    let mounted = true;
+    loadCmsContent()
+      .then((nextContent) => {
+        if (!mounted) return;
+        setContent(nextContent);
+        setIntroOpen(nextContent.welcome.enabled !== false);
+      })
+      .catch(() => null);
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -551,7 +557,7 @@ function App() {
     }
 
     const message = buildCheckoutMessage(cartItems, checkoutForm, subtotal);
-    const url = method === "email" ? buildEmailUrl(message) : buildWhatsAppUrl(message);
+    const url = method === "email" ? buildEmailUrl(message, content.branding) : buildWhatsAppUrl(message, content.branding);
 
     window.open(url, "_blank", "noopener,noreferrer");
     showToast(THANK_YOU_MESSAGE);
@@ -560,12 +566,12 @@ function App() {
   }
 
   function sendSupportMessage() {
-    window.open(buildWhatsAppUrl(SUPPORT_MESSAGE), "_blank", "noopener,noreferrer");
+    window.open(buildWhatsAppUrl(SUPPORT_MESSAGE, content.branding), "_blank", "noopener,noreferrer");
   }
 
   function selectCategory(nextFilter) {
     setFilter(nextFilter);
-    scrollToSection("shop");
+    scrollToSection(content.sections.find((section) => section.type === "shop" && section.enabled !== false)?.id || "shop");
   }
 
   function handleNavClick() {
@@ -577,16 +583,160 @@ function App() {
     window.setTimeout(() => document.querySelector(".brand-mark")?.focus(), 800);
   }
 
+  function renderTitle(title) {
+    const lines = String(title || "").split("\n");
+    return lines.map((line, index) => (
+      <span key={`${line}-${index}`}>{line}{index < lines.length - 1 ? <br /> : null}</span>
+    ));
+  }
+
+  function renderSection(section) {
+    const sectionProducts = (section.productIds || []).map((id) => productsById.get(id)).filter(Boolean);
+
+    if (section.type === "hero") {
+      return (
+        <section className="hero" id={section.id} key={section.id}>
+          <img className="hero__image" src={section.image} alt={section.title || "Portada Asolea"} />
+          <div className="hero__overlay" aria-hidden="true" />
+          <div className="hero__content">
+            <div className="hero__copy">
+              <span className="eyebrow">{section.eyebrow}</span>
+              <h1>{renderTitle(section.title)}</h1>
+              <p className="hero__lead">{section.description}</p>
+            </div>
+            <div className="hero__actions">
+              {section.primaryLabel ? (
+                <ClickSpark sparkColor="#f6b647" sparkCount={12} sparkRadius={28} duration={420}>
+                  <StarBorder as="button" type="button" color="#f6b647" speed="3s" className="star-border-button" onClick={() => scrollToSection(section.primaryTarget)}>
+                    {section.primaryLabel}<span className="icon-slot" aria-hidden="true"><ArrowRight /></span>
+                  </StarBorder>
+                </ClickSpark>
+              ) : null}
+              {section.secondaryLabel ? <button className="button button--light" type="button" onClick={() => scrollToSection(section.secondaryTarget)}>{section.secondaryLabel}</button> : null}
+            </div>
+            <ul className="hero__notes" aria-label="Características de Asolea">
+              {HERO_NOTES.map((note) => <li key={note}>{note}</li>)}
+            </ul>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "categories") {
+      return (
+        <section className="band band--sand" id={section.id} key={section.id}>
+          <div className="shell">
+            <SectionHeader eyebrow={section.eyebrow} title={section.title} description={section.description} />
+            <FadeContent blur duration={700} threshold={0.1}>
+              <div className="category-grid">
+                {(section.items || []).map((tile, index) => (
+                  <button key={`${tile.filter}-${index}`} className={`category-tile ${tile.wide ? "category-tile--wide" : ""} ${filter === tile.filter ? "is-active" : ""}`} type="button" onClick={() => selectCategory(tile.filter)}>
+                    <img src={tile.image} alt="" aria-hidden="true" loading="lazy" />
+                    <span className="category-tile__overlay"><span className="category-tile__eyebrow">{tile.eyebrow}</span><strong>{tile.title}</strong></span>
+                  </button>
+                ))}
+              </div>
+            </FadeContent>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "products") {
+      return (
+        <section className={`band ${section.tone === "sand" ? "band--sand" : "band--ivory"}`} id={section.id} key={section.id}>
+          <div className="shell">
+            <SectionHeader eyebrow={section.eyebrow} title={section.title} description={section.description} />
+            <FadeContent blur duration={700} threshold={0.08}><div className="product-grid">{sectionProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "collection") {
+      return (
+        <section className="band band--collection" id={section.id} key={section.id}>
+          <div className="shell collection-layout">
+            <div className="collection-layout__visual"><img className="collection-layout__image" src={section.image} alt={section.title} loading="lazy" /></div>
+            <div className="collection-layout__copy">
+              <span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p>
+              <FadeContent blur duration={650} threshold={0.12}><div className="product-grid product-grid--compact">{sectionProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "shop") {
+      return (
+        <section className="band band--shop" id={section.id} key={section.id}>
+          <div className="shell">
+            <SectionHeader
+              eyebrow={section.eyebrow}
+              title={section.title}
+              description={section.description}
+              right={<div className="segmented-control" role="tablist" aria-label="Filtrar productos">{filters.map((item) => <button key={item} className={`segmented-control__item ${filter === item ? "is-active" : ""}`} type="button" onClick={() => setFilter(item)}>{item}</button>)}</div>}
+            />
+            <FadeContent blur duration={700} threshold={0.08}><div className="product-grid product-grid--shop" aria-live="polite">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "about") {
+      return (
+        <section className={`band band--about ${section.imageSide === "left" ? "is-image-left" : ""}`} id={section.id} key={section.id}>
+          <div className="shell about-layout">
+            <div className="about-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2>{(section.paragraphs || []).map((paragraph, index) => <p key={`${paragraph.slice(0, 20)}-${index}`}>{paragraph}</p>)}</div>
+            <div className="about-layout__visual"><img className="about-layout__image" src={section.image} alt={section.title} loading="lazy" /></div>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "faq") {
+      return (
+        <section className="band band--faq" id={section.id} key={section.id}>
+          <div className="shell"><div className="section-head"><div><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2></div><p>{section.description}</p></div><div className="faq-list">{(section.items || []).map((faq, index) => <details key={faq.id || index}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div></div>
+        </section>
+      );
+    }
+
+    if (section.type === "instagram") {
+      return (
+        <section className="band band--instagram" id={section.id} key={section.id}>
+          <div className="shell">
+            <div className="section-head section-head--split"><div><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2></div><a className="button button--dark button--inline" href={content.branding.instagramUrl} target="_blank" rel="noreferrer"><span className="icon-slot" aria-hidden="true"><Camera /></span>{section.buttonLabel || "Seguir la marca"}<span className="icon-slot" aria-hidden="true"><ExternalLink /></span></a></div>
+            <FadeContent blur duration={700} threshold={0.1}><div className="instagram-grid" aria-live="polite">{(section.posts || []).map((post, index) => <article className="instagram-card" key={post.id || `${post.title}-${index}`}><img src={post.image} alt={post.title} loading="lazy" /><div className="instagram-card__overlay"><strong>{post.title}</strong><span>{post.caption}</span></div></article>)}</div></FadeContent>
+          </div>
+        </section>
+      );
+    }
+
+    if (section.type === "custom") {
+      return (
+        <section className={`band cms-custom cms-custom--${section.tone || "coral"}`} id={section.id} key={section.id}>
+          <div className="shell cms-custom__layout">
+            <div className="cms-custom__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.body || section.description}</p>{section.buttonLabel ? <button className="button button--dark" type="button" onClick={() => scrollToSection(String(section.buttonTarget || "").replace(/^#/, ""))}>{section.buttonLabel}<span className="icon-slot" aria-hidden="true"><ArrowRight /></span></button> : null}</div>
+            {section.image ? <img className="cms-custom__image" src={section.image} alt={section.title} loading="lazy" /> : null}
+          </div>
+        </section>
+      );
+    }
+
+    return null;
+  }
+
   return (
     <div className="page-shell">
-      <AnimatePresence>{introOpen ? <WelcomeExperience onEnter={enterStore} /> : null}</AnimatePresence>
+      <AnimatePresence>{introOpen && content.welcome.enabled !== false ? <WelcomeExperience onEnter={enterStore} content={content.welcome} brandName={content.branding.name} /> : null}</AnimatePresence>
 
       <header className="site-header">
         <div className="site-header__brand">
           <a className="brand-mark" href="#inicio" aria-label="Ir al inicio">
-            Asolea
+            {content.branding.name}
           </a>
-          <span className="brand-subtitle">Colección resort</span>
+          <span className="brand-subtitle">{content.branding.subtitle}</span>
         </div>
 
         <button
@@ -602,11 +752,9 @@ function App() {
         </button>
 
         <nav className={`site-nav ${mobileNavOpen ? "is-open" : ""}`} aria-label="Navegación principal">
-          <a href="#inicio" onClick={handleNavClick}>Inicio</a>
-          <a href="#tienda" onClick={handleNavClick}>Tienda</a>
-          <a href="#nosotros" onClick={handleNavClick}>Nosotros</a>
-          <a href="#preguntas" onClick={handleNavClick}>Preguntas frecuentes</a>
-          <a href="#instagram" onClick={handleNavClick}>Instagram</a>
+          {content.sections.filter((section) => section.enabled !== false && section.navLabel).map((section) => (
+            <a href={`#${section.id}`} onClick={handleNavClick} key={section.id}>{section.navLabel}</a>
+          ))}
         </nav>
 
         <button className="icon-button cart-launch" type="button" onClick={openCart} aria-label="Abrir carrito">
@@ -619,7 +767,11 @@ function App() {
         </button>
       </header>
 
-      <main>
+      <main className="cms-page-main">
+        {content.sections.filter((section) => section.enabled !== false).map(renderSection)}
+      </main>
+
+      {/* Previous static layout retained only as a migration reference.
         <section className="hero" id="inicio">
           <img
             className="hero__image"
@@ -891,18 +1043,16 @@ function App() {
             </FadeContent>
           </div>
         </section>
-      </main>
+      </main> */}
 
       <footer className="site-footer">
         <div className="shell site-footer__inner">
           <div>
-            <strong className="brand-mark brand-mark--footer">Asolea</strong>
-            <p>Pedidos por WhatsApp, revisión manual y atención personalizada para cada compra.</p>
+            <strong className="brand-mark brand-mark--footer">{content.branding.name}</strong>
+            <p>{content.branding.footerText}</p>
           </div>
           <div className="site-footer__links">
-            <a href="#inicio">Inicio</a>
-            <a href="#tienda">Tienda</a>
-            <a href="#preguntas">Preguntas frecuentes</a>
+            {content.sections.filter((section) => section.enabled !== false && section.navLabel).slice(0, 4).map((section) => <a href={`#${section.id}`} key={section.id}>{section.navLabel}</a>)}
           </div>
         </div>
       </footer>
@@ -1173,7 +1323,7 @@ function App() {
                         <button
                           className="button button--dark"
                           type="button"
-                          onClick={() => openWhatsAppMessage(`Hola, me interesa ${selectedProduct.name} de Asolea.`)}
+                          onClick={() => window.open(buildWhatsAppUrl(`Hola, me interesa ${selectedProduct.name} de ${content.branding.name}.`, content.branding), "_blank", "noopener,noreferrer")}
                         >
                           Consultar lanzamiento
                           <span className="icon-slot" aria-hidden="true">
@@ -1436,10 +1586,6 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
       </div>
     </article>
   );
-}
-
-function openWhatsAppMessage(message) {
-  window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
 }
 
 export default App;
