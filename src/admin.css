@@ -432,3 +432,147 @@
   .admin-sidebar,
   .is-spinning { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Stock and order management */
+.admin-stock-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-stock-pill.is-available { color: #176b5d; background: #e3f5ef; }
+.admin-stock-pill.is-soldout { color: #9d3e35; background: #fde9e5; }
+.admin-stock-pill.is-soon { color: #76591c; background: #fff1c9; }
+
+.admin-orders-toolbar {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-orders-toolbar > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-orders-toolbar > div button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  color: var(--admin-muted);
+  background: #fff;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.admin-orders-toolbar > div button.is-active {
+  color: #fff;
+  border-color: var(--admin-ocean);
+  background: var(--admin-ocean);
+}
+
+.admin-orders-toolbar em {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(143, 203, 211, 0.22);
+  font-style: normal;
+}
+
+.admin-orders-list {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.admin-orders-empty {
+  display: flex;
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--admin-muted);
+}
+
+.admin-order-card {
+  overflow: hidden;
+  border: 1px solid var(--admin-line);
+  border-radius: 22px;
+  background: #fff;
+}
+
+.admin-order-card > header {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22px;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-order-card h3 { margin: 0; font-family: Didot, "Bodoni 72", Georgia, serif; font-size: 30px; font-weight: 400; }
+.admin-order-card header p { margin: 5px 0 0; color: var(--admin-muted); font-size: 11px; }
+.admin-order-card .admin-kicker { margin-bottom: 5px; }
+
+.admin-order-status {
+  padding: 8px 11px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.admin-order-status.is-pending_verification { color: #76591c; background: #fff1c9; }
+.admin-order-status.is-paid { color: #176b5d; background: #e3f5ef; }
+.admin-order-status.is-shipped { color: #1f607c; background: #e4f2f7; }
+.admin-order-status.is-cancelled { color: #9d3e35; background: #fde9e5; }
+
+.admin-order-card__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 0.62fr;
+  gap: 28px;
+  padding: 22px;
+}
+
+.admin-order-card__grid > div > strong { display: block; margin-bottom: 10px; color: var(--admin-ocean); font-size: 11px; text-transform: uppercase; }
+.admin-order-card__grid p { margin: 0 0 9px; color: var(--admin-muted); font-size: 12px; line-height: 1.55; }
+.admin-order-card__grid p small { display: block; }
+.admin-order-card__grid > div > small { color: var(--admin-muted); }
+.admin-order-card__total > strong { font-size: 24px !important; }
+.admin-order-card__total span, .admin-order-card__total small { display: block; color: var(--admin-muted); }
+
+.admin-order-card__actions {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+  padding: 18px 22px;
+  background: var(--admin-sand);
+}
+
+.admin-order-card__actions label { display: grid; gap: 6px; }
+.admin-order-card__actions label span { color: var(--admin-muted); font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.admin-order-card__actions select, .admin-order-card__actions textarea { width: 100%; border: 1px solid var(--admin-line); border-radius: 10px; background: #fff; }
+.admin-order-card__actions select { height: 42px; padding: 0 10px; }
+.admin-order-card__actions textarea { min-height: 62px; padding: 10px; resize: vertical; }
+
+@media (max-width: 760px) {
+  .admin-orders-toolbar { align-items: flex-start; flex-direction: column; }
+  .admin-order-card__grid, .admin-order-card__actions { grid-template-columns: 1fr; }
+  .admin-order-card > header { align-items: flex-start; flex-direction: column; }
+}

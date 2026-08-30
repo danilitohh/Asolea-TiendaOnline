@@ -3488,6 +3488,232 @@ body {
   }
 }
 
+/* Commerce, sizing and social carousel */
+.band--size-guide {
+  color: var(--ocean-deep);
+  background: linear-gradient(135deg, #fff9f2 0%, #f5e7d4 100%);
+}
+
+.about-layout__copy p {
+  white-space: pre-line;
+}
+
+.size-guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(420px, 0.7fr);
+  gap: clamp(48px, 8vw, 120px);
+  align-items: center;
+}
+
+.size-guide-layout__copy h2 {
+  margin: 0 0 24px;
+  font-family: Didot, "Bodoni 72", Georgia, serif;
+  font-size: clamp(48px, 5vw, 72px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.size-guide-layout__copy p {
+  max-width: 48ch;
+  margin: 0 0 30px;
+  color: rgba(6, 59, 76, 0.7);
+  line-height: 1.75;
+}
+
+.size-guide-layout__copy .button svg,
+.size-guide-layout__visual span svg {
+  width: 18px;
+}
+
+.size-guide-layout__visual {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 34px;
+  background: #f5e8d5;
+  box-shadow: 0 24px 70px rgba(6, 59, 76, 0.16);
+  cursor: zoom-in;
+}
+
+.size-guide-layout__visual img {
+  display: block;
+  width: 100%;
+  max-height: 720px;
+  object-fit: contain;
+}
+
+.size-guide-layout__visual span {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(3, 43, 57, 0.9);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.instagram-carousel {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 16px;
+  align-items: center;
+}
+
+.instagram-carousel__control {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.instagram-carousel__control:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.status.is-soldout,
+.modal__stock.is-soldout {
+  color: #9b3d35;
+  background: rgba(240, 111, 95, 0.14);
+}
+
+.checkout-summary__row--total {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(6, 59, 76, 0.14);
+}
+
+.checkout-summary__row--total span,
+.checkout-summary__row--total strong {
+  font-size: 17px;
+}
+
+.payment-step {
+  display: grid;
+  gap: 24px;
+}
+
+.payment-step__grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(280px, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.payment-step__qr {
+  display: block;
+  width: 100%;
+  max-height: 540px;
+  border: 1px solid rgba(6, 59, 76, 0.1);
+  border-radius: 24px;
+  object-fit: contain;
+  background: #f2f2f4;
+}
+
+.payment-step__details {
+  padding: 26px;
+  border-radius: 24px;
+  background: #fff9f2;
+}
+
+.payment-step__details h3 {
+  margin: 0 0 20px;
+  font-family: Didot, "Bodoni 72", Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+}
+
+.payment-step__details dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.payment-step__details dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(6, 59, 76, 0.1);
+}
+
+.payment-step__details dt {
+  color: rgba(6, 59, 76, 0.58);
+  font-size: 12px;
+}
+
+.payment-step__details dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+.payment-step__details p {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0 0;
+  color: rgba(6, 59, 76, 0.72);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.payment-step__details p svg {
+  flex: 0 0 20px;
+  color: var(--coral-deep);
+}
+
+@media (max-width: 760px) {
+  .size-guide-layout,
+  .payment-step__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .size-guide-layout {
+    gap: 32px;
+  }
+
+  .size-guide-layout__visual img {
+    max-height: none;
+  }
+
+  .instagram-carousel {
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    gap: 8px;
+  }
+
+  .instagram-carousel__control {
+    width: 38px;
+    height: 38px;
+  }
+
+  .instagram-carousel .instagram-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .instagram-carousel .instagram-card:not(:first-child) {
+    display: none;
+  }
+
+  .payment-step__details {
+    padding: 20px;
+  }
+}
+
 /* CMS-rendered sections */
 .cms-page-main {
   min-width: 0;

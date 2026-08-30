@@ -7,6 +7,8 @@ import welcomeIvory from "../assets/welcome-ivory.jpg";
 import welcomeCoral from "../assets/welcome-coral.jpg";
 import asoleaLogo from "../assets/asolea-logo.jpg";
 import asoleaWordmark from "../assets/asolea-logo-wordmark.png";
+import sizeGuide from "../assets/size-guide.jpeg";
+import paymentQr from "../assets/payment-qr.jpeg";
 
 export const ASOLEA_ASSETS = {
   hero: heroSunset,
@@ -18,11 +20,13 @@ export const ASOLEA_ASSETS = {
   welcomeCoral,
   logo: asoleaLogo,
   wordmark: asoleaWordmark,
+  sizeGuide,
+  paymentQr,
 };
 
 export const CONFIG = {
   brandName: "Asolea",
-  whatsappNumber: (import.meta.env.VITE_ASOLEA_WHATSAPP || "").replace(/\D/g, ""),
+  whatsappNumber: (import.meta.env.VITE_ASOLEA_WHATSAPP || "573045509172").replace(/\D/g, ""),
   email: import.meta.env.VITE_ASOLEA_EMAIL || "",
   instagramUrl: import.meta.env.VITE_ASOLEA_INSTAGRAM || "https://www.instagram.com/",
 };
@@ -96,6 +100,7 @@ export const PRODUCTS = [
     price: 189000,
     availability: "En stock",
     status: "available",
+    stock: 10,
     description:
       "Un bikini limpio y luminoso, pensado para abrir la colección con una sensación suave, fresca y sofisticada.",
     colors: ["Marfil", "Arena", "Coral"],
@@ -111,6 +116,7 @@ export const PRODUCTS = [
     price: 192000,
     availability: "En stock",
     status: "available",
+    stock: 10,
     description: "Una versión con un acento más cálido, ideal para una estética de atardecer con toque de coral.",
     colors: ["Coral", "Arena"],
     sizes: ["S", "M", "L"],
@@ -125,6 +131,7 @@ export const PRODUCTS = [
     price: 186000,
     availability: "Últimas unidades",
     status: "available",
+    stock: 3,
     description:
       "Una silueta atemporal con una lectura más relajada, pensada para mezclar minimalismo y elegancia.",
     colors: ["Marfil", "Chocolate"],
@@ -140,6 +147,7 @@ export const PRODUCTS = [
     price: 239000,
     availability: "En stock",
     status: "available",
+    stock: 10,
     description: "Un enterizo elegante con líneas limpias y una presencia serena para resort, playa o piscina.",
     colors: ["Marfil", "Arena", "Azul océano"],
     sizes: ["S", "M", "L"],
@@ -154,6 +162,7 @@ export const PRODUCTS = [
     price: 245000,
     availability: "En stock",
     status: "available",
+    stock: 10,
     description:
       "Una pieza más profunda y elegante, ideal para quienes buscan una presencia sobria y muy sofisticada.",
     colors: ["Azul océano", "Chocolate"],
@@ -169,6 +178,7 @@ export const PRODUCTS = [
     price: 229000,
     availability: "Últimas unidades",
     status: "available",
+    stock: 3,
     description:
       "Suave, depurado y muy fácil de llevar, con una lectura cálida y minimalista para el día a día del verano.",
     colors: ["Arena", "Marfil"],
@@ -184,6 +194,7 @@ export const PRODUCTS = [
     price: 119000,
     availability: "En stock",
     status: "available",
+    stock: 10,
     description:
       "Un pareo liviano y versátil que suma movimiento, textura y una sensación muy resort a cualquier look.",
     colors: ["Coral atardecer", "Arena"],
@@ -199,6 +210,7 @@ export const PRODUCTS = [
     price: 119000,
     availability: "En stock",
     status: "available",
+    stock: 10,
     description: "Una versión luminosa para acompañar bikinis y enterizos con un punto de color atardecer.",
     colors: ["Coral", "Marfil"],
     sizes: ["Única"],
@@ -213,6 +225,7 @@ export const PRODUCTS = [
     price: null,
     availability: "Próximamente",
     status: "soon",
+    stock: 0,
     description:
       "La próxima cápsula de accesorios y resort wear de Asolea, inspirada en texturas naturales y acabados suaves.",
     colors: ["Marfil", "Arena", "Chocolate"],

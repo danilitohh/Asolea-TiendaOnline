@@ -48,3 +48,26 @@ export async function uploadCmsImage(file) {
   const response = await fetch("/api/upload", { method: "POST", body: form });
   return parseResponse(response);
 }
+
+export async function createOrder(order) {
+  const response = await fetch("/api/orders", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(order),
+  });
+  return parseResponse(response);
+}
+
+export async function loadOrders() {
+  const response = await fetch("/api/orders", { cache: "no-store" });
+  return parseResponse(response);
+}
+
+export async function updateOrder(id, status, adminNotes = "") {
+  const response = await fetch("/api/orders", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ id, status, adminNotes }),
+  });
+  return parseResponse(response);
+}

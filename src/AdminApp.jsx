@@ -4,10 +4,12 @@ import {
   ArrowLeft,
   ArrowUp,
   Check,
+  ClipboardList,
   ChevronRight,
   CirclePlus,
   Eye,
   EyeOff,
+  CreditCard,
   ImagePlus,
   LayoutDashboard,
   LoaderCircle,
@@ -36,8 +38,10 @@ import {
   logoutAdmin,
   saveCmsContent,
   uploadCmsImage,
+  loadOrders,
+  updateOrder,
 } from "./cmsClient";
-import { ASOLEA_ASSETS } from "./data";
+import { ASOLEA_ASSETS, formatMoney } from "./data";
 import "./admin.css";
 
 function Field({ label, hint, children, wide = false }) {
@@ -196,6 +200,23 @@ function BrandingEditor({ content, updateBranding }) {
   );
 }
 
+function PaymentEditor({ payment, updatePayment }) {
+  return (
+    <EditorCard eyebrow="Configuración de compra" title="Pago y transferencia" description="Estos datos aparecen después de que el cliente completa su información de envío.">
+      <div className="admin-form-grid">
+        <ImageField label="Código QR" value={payment.qrImage || ASOLEA_ASSETS.paymentQr} onChange={(qrImage) => updatePayment({ qrImage })} wide />
+        <TextField label="Título" value={payment.title} onChange={(title) => updatePayment({ title })} />
+        <TextField label="Banco" value={payment.bankName} onChange={(bankName) => updatePayment({ bankName })} />
+        <TextField label="Número de cuenta" value={payment.accountNumber} onChange={(accountNumber) => updatePayment({ accountNumber })} />
+        <TextField label="Tipo de cuenta" value={payment.accountType} onChange={(accountType) => updatePayment({ accountType })} />
+        <TextField label="Llave Bre-B" value={payment.brebKey} onChange={(brebKey) => updatePayment({ brebKey })} />
+        <TextField label="Costo fijo de envío" type="number" value={payment.shippingFee ?? 0} onChange={(shippingFee) => updatePayment({ shippingFee: Math.max(0, Number(shippingFee) || 0) })} hint="Usa 0 si todavía no deseas cobrar envío desde la web." />
+        <TextField label="Instrucciones" value={payment.instructions} onChange={(instructions) => updatePayment({ instructions })} multiline rows={5} wide />
+      </div>
+    </EditorCard>
+  );
+}
+
 function WelcomeEditor({ welcome, updateWelcome }) {
   return (
     <EditorCard eyebrow="Primera impresión" title="Pantalla de bienvenida" description="Controla la experiencia animada que aparece antes de entrar a la tienda.">
@@ -284,7 +305,7 @@ function SectionEditor({ section, products, onChange, onDelete }) {
           </>
         ) : null}
 
-        {section.type === "collection" || section.type === "about" || section.type === "custom" ? (
+        {section.type === "collection" || section.type === "about" || section.type === "custom" || section.type === "sizeGuide" ? (
           <ImageField label="Imagen de la sección" value={section.image || ""} onChange={(image) => patch({ image })} />
         ) : null}
 
@@ -394,6 +415,13 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
     return <EditorCard eyebrow="Catálogo" title="No hay productos"><button className="admin-button admin-button--primary" type="button" onClick={onCreate}><Plus /> Crear producto</button></EditorCard>;
   }
   const patch = (next) => onChange({ ...product, ...next });
+  const stock = Math.max(0, Number(product.stock) || 0);
+  const updateStock = (nextValue) => {
+    const nextStock = Math.max(0, Number(nextValue) || 0);
+    const status = product.status === "soon" ? "soon" : nextStock === 0 ? "soldout" : "available";
+    const availability = status === "soon" ? "Próximamente" : nextStock === 0 ? "Agotado" : nextStock <= 3 ? "Últimas unidades" : "En stock";
+    patch({ stock: nextStock, status, availability });
+  };
 
   return (
     <div className="admin-products-layout">
@@ -402,13 +430,14 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
         {products.map((item) => <button className={item.id === product.id ? "is-active" : ""} type="button" key={item.id} onClick={() => onSelect(item.id)}><img src={item.images?.[0]} alt="" /><span><strong>{item.name}</strong><small>{item.category}</small></span><ChevronRight /></button>)}
       </aside>
       <EditorCard eyebrow="Catálogo" title={product.name} description="La información se actualiza en tarjetas, filtros, detalle y carrito.">
-        <div className="admin-editor__toolbar"><Toggle checked={product.status === "available"} onChange={(available) => patch({ status: available ? "available" : "soon", availability: available ? "En stock" : "Próximamente" })} label={product.status === "available" ? "Disponible" : "Próximamente"} /><button className="admin-button admin-button--danger admin-button--small" type="button" onClick={() => onDelete(product.id)}><Trash2 /> Eliminar producto</button></div>
+        <div className="admin-editor__toolbar"><span className={`admin-stock-pill ${product.status === "soon" ? "is-soon" : stock === 0 ? "is-soldout" : "is-available"}`}>{product.status === "soon" ? "Próximamente" : stock === 0 ? "Agotado · Por encargo" : `${stock} unidades`}</span><button className="admin-button admin-button--danger admin-button--small" type="button" onClick={() => onDelete(product.id)}><Trash2 /> Eliminar producto</button></div>
         <div className="admin-form-grid">
           <TextField label="Nombre" value={product.name} onChange={(name) => patch({ name })} />
           <TextField label="Identificador" value={product.id} onChange={(id) => patch({ id: id.replace(/[^a-zA-Z0-9-_]/g, "-") })} />
           <TextField label="Categoría" value={product.category} onChange={(category) => patch({ category })} />
           <TextField label="Precio COP" type="number" value={product.price ?? ""} onChange={(price) => patch({ price: price === "" ? null : Number(price) })} />
-          <TextField label="Disponibilidad" value={product.availability} onChange={(availability) => patch({ availability })} />
+          <Field label="Estado de publicación"><select value={product.status === "soon" ? "soon" : "sale"} onChange={(event) => event.target.value === "soon" ? patch({ status: "soon", availability: "Próximamente" }) : updateStock(stock)}><option value="sale">En venta</option><option value="soon">Próximamente</option></select></Field>
+          <TextField label="Unidades en stock" type="number" value={stock} onChange={updateStock} hint="Al llegar a 0 se mostrará Agotado y solo podrá encargarse por WhatsApp." />
           <TextField label="Descripción" value={product.description} onChange={(description) => patch({ description })} multiline rows={5} wide />
           <TextField label="Colores" value={(product.colors || []).join(", ")} onChange={(value) => patch({ colors: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separados por comas." />
           <TextField label="Tallas" value={(product.sizes || []).join(", ")} onChange={(value) => patch({ sizes: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separadas por comas." />
@@ -416,6 +445,53 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
         </div>
       </EditorCard>
     </div>
+  );
+}
+
+const ORDER_STATUS_OPTIONS = [
+  { value: "pending_verification", label: "Por verificar" },
+  { value: "paid", label: "Pago confirmado" },
+  { value: "shipped", label: "Enviado" },
+  { value: "cancelled", label: "Cancelado" },
+];
+
+function OrderCard({ order, onUpdate, updating }) {
+  const [notes, setNotes] = useState(order.adminNotes || "");
+  const statusLabel = ORDER_STATUS_OPTIONS.find((item) => item.value === order.status)?.label || order.status;
+
+  return (
+    <article className="admin-order-card">
+      <header><div><span className="admin-kicker">{order.id}</span><h3>{order.customer.name}</h3><p>{new Date(order.createdAt).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</p></div><span className={`admin-order-status is-${order.status}`}>{statusLabel}</span></header>
+      <div className="admin-order-card__grid">
+        <div><strong>Contacto y envío</strong><p>{order.customer.phone}<br />{order.customer.email}<br />{order.customer.city}<br />{order.customer.address}</p>{order.customer.notes ? <small>Observaciones: {order.customer.notes}</small> : null}</div>
+        <div><strong>Productos</strong>{order.items.map((item, index) => <p key={`${item.productId}-${index}`}>{item.qty} × {item.name}<small>{item.size ? `Talla ${item.size}` : ""}{item.color ? ` · ${item.color}` : ""}</small></p>)}</div>
+        <div className="admin-order-card__total"><span>Total</span><strong>{formatMoney(order.total)}</strong><small>Subtotal {formatMoney(order.subtotal)}{order.shippingFee > 0 ? ` + envío ${formatMoney(order.shippingFee)}` : ""}</small></div>
+      </div>
+      <div className="admin-order-card__actions">
+        <label><span>Estado</span><select value={order.status} onChange={(event) => onUpdate(order.id, event.target.value, notes)} disabled={updating}>{ORDER_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+        <label className="is-wide"><span>Notas internas</span><textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Ej. comprobante recibido, guía de envío…" /></label>
+        <button className="admin-button admin-button--soft admin-button--small" type="button" onClick={() => onUpdate(order.id, order.status, notes)} disabled={updating}>{updating ? <LoaderCircle className="is-spinning" /> : <Save />} Guardar nota</button>
+      </div>
+    </article>
+  );
+}
+
+function OrdersEditor({ orders, loading, updatingId, onRefresh, onUpdate }) {
+  const [filter, setFilter] = useState("pending_verification");
+  const visibleOrders = orders.filter((order) => order.status === filter);
+
+  return (
+    <EditorCard eyebrow="Ventas" title="Pedidos y comprobantes" description="Un pedido solo cuenta como venta completada cuando revisas el comprobante de WhatsApp y lo marcas como Pago confirmado.">
+      <div className="admin-orders-toolbar">
+        <div>{ORDER_STATUS_OPTIONS.map((option) => <button className={filter === option.value ? "is-active" : ""} type="button" key={option.value} onClick={() => setFilter(option.value)}>{option.label}<em>{orders.filter((order) => order.status === option.value).length}</em></button>)}</div>
+        <button className="admin-button admin-button--soft admin-button--small" type="button" onClick={onRefresh} disabled={loading}><RefreshCcw className={loading ? "is-spinning" : ""} /> Actualizar</button>
+      </div>
+      <div className="admin-orders-list">
+        {loading ? <div className="admin-orders-empty"><LoaderCircle className="is-spinning" /> Cargando pedidos…</div> : null}
+        {!loading && !visibleOrders.length ? <div className="admin-orders-empty">No hay pedidos en este estado.</div> : null}
+        {!loading ? visibleOrders.map((order) => <OrderCard key={order.id} order={order} onUpdate={onUpdate} updating={updatingId === order.id} />) : null}
+      </div>
+    </EditorCard>
   );
 }
 
@@ -428,8 +504,42 @@ function AdminDashboard({ user, initialContent, onLogout }) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
   const selectedSection = useMemo(() => content.sections.find((section) => section.id === active), [content.sections, active]);
+
+  useEffect(() => {
+    if (active === "orders" || active === "overview") refreshOrders();
+  }, [active]);
+
+  async function refreshOrders() {
+    setOrdersLoading(true);
+    try {
+      const result = await loadOrders();
+      setOrders(result.orders || []);
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setOrdersLoading(false);
+    }
+  }
+
+  async function changeOrderStatus(id, status, adminNotes) {
+    const currentOrder = orders.find((order) => order.id === id);
+    if (status === "paid" && currentOrder?.status !== "paid" && !window.confirm("Marca Pago confirmado únicamente después de revisar el comprobante y verificar el ingreso en Bancolombia. ¿Continuar?")) return;
+    setUpdatingOrderId(id);
+    try {
+      const result = await updateOrder(id, status, adminNotes);
+      setOrders((current) => current.map((order) => order.id === id ? result.order : order));
+      setNotice("Pedido actualizado correctamente.");
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  }
 
   function commit(update) {
     setContent((current) => (typeof update === "function" ? update(current) : update));
@@ -502,6 +612,8 @@ function AdminDashboard({ user, initialContent, onLogout }) {
           <span className="admin-sidebar__label">General</span>
           <button className={active === "overview" ? "is-active" : ""} type="button" onClick={() => { setActive("overview"); closeMobileNav(); }}><LayoutDashboard /> Resumen</button>
           <button className={active === "branding" ? "is-active" : ""} type="button" onClick={() => { setActive("branding"); closeMobileNav(); }}><Settings /> Marca y contacto</button>
+          <button className={active === "payment" ? "is-active" : ""} type="button" onClick={() => { setActive("payment"); closeMobileNav(); }}><CreditCard /> Pagos</button>
+          <button className={active === "orders" ? "is-active" : ""} type="button" onClick={() => { setActive("orders"); closeMobileNav(); }}><ClipboardList /> Pedidos <em>{orders.filter((order) => order.status === "pending_verification").length}</em></button>
           <button className={active === "welcome" ? "is-active" : ""} type="button" onClick={() => { setActive("welcome"); closeMobileNav(); }}><Sparkles /> Bienvenida</button>
           <button className={active === "products" ? "is-active" : ""} type="button" onClick={() => { setActive("products"); closeMobileNav(); }}><Package /> Productos <em>{content.products.length}</em></button>
           <span className="admin-sidebar__label">Secciones</span>
@@ -538,13 +650,15 @@ function AdminDashboard({ user, initialContent, onLogout }) {
           {active === "overview" ? (
             <div className="admin-overview">
               <header><span className="admin-kicker">Hola</span><h1>El corazón de<br />tu tienda.</h1><p>Desde aquí puedes cambiar cada bloque de la página, ordenar su recorrido y mantener el catálogo al día.</p></header>
-              <div className="admin-stats"><article><span>Secciones visibles</span><strong>{visibleCount}</strong><small>de {content.sections.length} creadas</small></article><article><span>Productos</span><strong>{content.products.length}</strong><small>{content.products.filter((product) => product.status === "available").length} disponibles</small></article><article><span>Última publicación</span><strong>{content.updatedAt ? new Date(content.updatedAt).toLocaleDateString("es-CO", { day: "2-digit", month: "short" }) : "—"}</strong><small>{content.updatedAt ? "Contenido guardado" : "Contenido inicial"}</small></article></div>
+              <div className="admin-stats"><article><span>Secciones visibles</span><strong>{visibleCount}</strong><small>de {content.sections.length} creadas</small></article><article><span>Productos con stock</span><strong>{content.products.filter((product) => product.status === "available" && Number(product.stock) > 0).length}</strong><small>{content.products.filter((product) => Number(product.stock) <= 0 && product.status !== "soon").length} agotados</small></article><article><span>Ventas confirmadas</span><strong>{orders.filter((order) => order.status === "paid" || order.status === "shipped").length}</strong><small>Verificadas manualmente</small></article></div>
               <section className="admin-overview__sections"><div><span className="admin-kicker">Estructura</span><h2>Recorrido de la página</h2></div><div className="admin-overview__flow">{content.sections.map((section, index) => <button type="button" key={section.id} onClick={() => setActive(section.id)}><em>{String(index + 1).padStart(2, "0")}</em><span><strong>{section.navLabel || section.title}</strong><small>{section.enabled === false ? "Oculta" : "Visible"}</small></span><ChevronRight /></button>)}</div></section>
               <div className="admin-overview__footer"><button className="admin-button admin-button--soft" type="button" onClick={resetDefaults}><RefreshCcw /> Restaurar contenido original</button><p>La restauración solo se hace pública cuando presionas “Guardar y publicar”.</p></div>
             </div>
           ) : null}
 
           {active === "branding" ? <BrandingEditor content={content} updateBranding={(next) => commit((current) => ({ ...current, branding: { ...current.branding, ...next } }))} /> : null}
+          {active === "payment" ? <PaymentEditor payment={content.payment} updatePayment={(next) => commit((current) => ({ ...current, payment: { ...current.payment, ...next } }))} /> : null}
+          {active === "orders" ? <OrdersEditor orders={orders} loading={ordersLoading} updatingId={updatingOrderId} onRefresh={refreshOrders} onUpdate={changeOrderStatus} /> : null}
           {active === "welcome" ? <WelcomeEditor welcome={content.welcome} updateWelcome={(next) => commit((current) => ({ ...current, welcome: { ...current.welcome, ...next } }))} /> : null}
           {active === "products" ? (
             <ProductEditor
@@ -558,7 +672,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
               }}
               onCreate={() => {
                 const id = createCmsId("producto");
-                const product = { id, name: "Nuevo producto", category: "Bikinis", price: 0, availability: "En stock", status: "available", description: "Describe esta nueva pieza.", colors: ["Coral"], sizes: ["S", "M", "L"], images: [content.welcome.mainImage], featured: false, fresh: true };
+                const product = { id, name: "Nuevo producto", category: "Bikinis", price: 0, availability: "En stock", status: "available", stock: 10, description: "Describe esta nueva pieza.", colors: ["Coral"], sizes: ["S", "M", "L"], images: [content.welcome.mainImage], featured: false, fresh: true };
                 commit((current) => ({ ...current, products: [...current.products, product] }));
                 setSelectedProductId(id);
               }}

@@ -3,7 +3,6 @@ import {
   CATEGORY_TILES,
   CONFIG,
   FAQS,
-  FEATURED_IDS,
   INSTAGRAM_POSTS,
   NEW_COLLECTION_IDS,
   PRODUCTS,
@@ -15,6 +14,7 @@ export const SECTION_TYPES = [
   { value: "products", label: "Selección de productos" },
   { value: "collection", label: "Colección editorial" },
   { value: "shop", label: "Tienda completa" },
+  { value: "sizeGuide", label: "Guía de tallas" },
   { value: "about", label: "Texto + imagen" },
   { value: "faq", label: "Preguntas frecuentes" },
   { value: "instagram", label: "Galería / Instagram" },
@@ -22,7 +22,7 @@ export const SECTION_TYPES = [
 ];
 
 export const DEFAULT_CMS_CONTENT = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   updatedAt: null,
   branding: {
     name: "Asolea",
@@ -45,6 +45,17 @@ export const DEFAULT_CMS_CONTENT = {
     accentImage: ASOLEA_ASSETS.welcomeCoral,
     stamp: "Resort · Swim · Sun",
   },
+  payment: {
+    enabled: true,
+    title: "Realiza el pago de tu pedido",
+    instructions: "Escanea el código QR o utiliza los datos bancarios. Después, continúa a WhatsApp y adjunta allí el comprobante de pago.",
+    qrImage: ASOLEA_ASSETS.paymentQr,
+    bankName: "Bancolombia",
+    accountType: "Ahorros",
+    accountNumber: "31188287614",
+    brebKey: "@nataliav4621",
+    shippingFee: 0,
+  },
   sections: [
     {
       id: "inicio",
@@ -57,7 +68,7 @@ export const DEFAULT_CMS_CONTENT = {
         "Descubre una colección diseñada para acompañarte en cada viaje, cada atardecer y cada instante bajo el sol. Piezas elegantes, versátiles y atemporales, creadas para mujeres que disfrutan el verano con confianza, estilo y autenticidad.",
       image: ASOLEA_ASSETS.hero,
       primaryLabel: "Comprar ahora",
-      primaryTarget: "destacados",
+      primaryTarget: "shop",
       secondaryLabel: "Ver nueva colección",
       secondaryTarget: "coleccion",
     },
@@ -71,18 +82,6 @@ export const DEFAULT_CMS_CONTENT = {
       description:
         "Una experiencia visual, limpia y muy clara para descubrir bikinis, enterizos, pareos y lo que viene después.",
       items: CATEGORY_TILES.map((tile) => ({ ...tile })),
-    },
-    {
-      id: "destacados",
-      type: "products",
-      enabled: true,
-      navLabel: "Destacados",
-      eyebrow: "Productos destacados",
-      title: "Las piezas que definen la temporada",
-      description:
-        "Selecciones pensadas para abrir la colección con el tono de Asolea: sofisticación, calma y una sensación inmediata de vacaciones.",
-      productIds: [...FEATURED_IDS],
-      tone: "ivory",
     },
     {
       id: "coleccion",
@@ -106,19 +105,29 @@ export const DEFAULT_CMS_CONTENT = {
       description: "Filtra la colección y revisa cada pieza con sus fotos, tallas, colores, precio y disponibilidad.",
     },
     {
+      id: "guia-tallas",
+      type: "sizeGuide",
+      enabled: true,
+      navLabel: "Guía de tallas",
+      eyebrow: "Encuentra tu talla",
+      title: "Una guía para elegir con confianza",
+      description: "Compara tus medidas de busto, cintura y cadera antes de elegir. Si estás entre dos tallas, escríbenos por WhatsApp y te asesoramos.",
+      image: ASOLEA_ASSETS.sizeGuide,
+    },
+    {
       id: "nosotros",
       type: "about",
       enabled: true,
       navLabel: "Nosotros",
       eyebrow: "Nosotros",
-      title: "Elegancia que acompaña cada viaje",
+      title: "El sol es nuestro destino.\nLa elegancia, nuestra esencia.",
       image: ASOLEA_ASSETS.pareos,
       paragraphs: [
-        "Creemos que cada mujer merece vivir el verano con confianza, elegancia y libertad. Por eso diseñamos piezas que realzan la belleza natural, combinando siluetas atemporales, detalles cuidadosamente seleccionados y una calidad pensada para acompañarte en cada destino.",
-        "Más que vestidos de baño, creamos experiencias para esos momentos que se convierten en recuerdos: un amanecer frente al mar, una tarde bajo el sol, una escapada inesperada o unas vacaciones soñadas.",
-        "Cada colección está inspirada en la sofisticación, la calidez del verano y la esencia de una mujer que disfruta cada instante con autenticidad.",
-        "En Asolea creemos que la elegancia no necesita exagerar; se refleja en los pequeños detalles, en la calidad de cada prenda y en la confianza con la que la llevas.",
-        "Bienvenida a Asolea, donde el sol viste elegancia y cada mujer brilla con luz propia.",
+        "En Asolea creemos que el verano no se trata solo de vestirlo, sino de sentirlo.",
+        "Creamos piezas para mujeres que disfrutan el sol, el mar y esos momentos que merecen quedarse para siempre. Diseños que combinan feminidad, sofisticación y libertad, pensados para acompañarte desde una escapada espontánea hasta ese viaje que llevabas tanto tiempo soñando.",
+        "Cada pieza nace de una mirada por los detalles, los tonos del verano y la belleza de lo simple.",
+        "Porque para nosotras, la verdadera elegancia no necesita llamar la atención.\nSe siente. Se refleja. Se lleva.",
+        "ASOLEA",
       ],
       imageSide: "right",
     },
@@ -165,13 +174,46 @@ export function normalizeCmsContent(remote) {
     return defaults;
   }
 
+  const needsMigration = Number(remote.schemaVersion || 1) < 2;
+  let sections = Array.isArray(remote.sections) ? remote.sections : defaults.sections;
+
+  if (needsMigration) {
+    const defaultAbout = defaults.sections.find((section) => section.id === "nosotros");
+    const defaultSizeGuide = defaults.sections.find((section) => section.id === "guia-tallas");
+    sections = sections
+      .filter((section) => section.id !== "destacados")
+      .map((section) => {
+        if (section.id === "inicio") return { ...section, primaryTarget: section.primaryTarget === "destacados" ? "shop" : section.primaryTarget };
+        if (section.id === "nosotros") return { ...section, title: defaultAbout.title, paragraphs: defaultAbout.paragraphs };
+        return section;
+      });
+
+    if (!sections.some((section) => section.id === "guia-tallas")) {
+      const aboutIndex = sections.findIndex((section) => section.id === "nosotros");
+      const insertAt = aboutIndex >= 0 ? aboutIndex : sections.length;
+      sections = [...sections.slice(0, insertAt), defaultSizeGuide, ...sections.slice(insertAt)];
+    }
+  }
+
+  const products = (Array.isArray(remote.products) ? remote.products : defaults.products).map((product) => {
+    if (Number.isFinite(Number(product.stock))) return { ...product, stock: Math.max(0, Number(product.stock)) };
+    const stock = product.status === "available" ? (String(product.availability).includes("Últimas") ? 3 : 10) : 0;
+    return { ...product, stock };
+  });
+
   return {
     ...defaults,
     ...remote,
-    branding: { ...defaults.branding, ...(remote.branding || {}) },
+    schemaVersion: 2,
+    branding: {
+      ...defaults.branding,
+      ...(remote.branding || {}),
+      whatsappNumber: needsMigration ? defaults.branding.whatsappNumber : (remote.branding?.whatsappNumber || defaults.branding.whatsappNumber),
+    },
     welcome: { ...defaults.welcome, ...(remote.welcome || {}) },
-    sections: Array.isArray(remote.sections) ? remote.sections : defaults.sections,
-    products: Array.isArray(remote.products) ? remote.products : defaults.products,
+    payment: { ...defaults.payment, ...(remote.payment || {}) },
+    sections,
+    products,
   };
 }
 
@@ -204,6 +246,7 @@ export function createSection(type) {
     };
   }
   if (type === "shop") return common;
+  if (type === "sizeGuide") return { ...common, image: ASOLEA_ASSETS.sizeGuide };
 
   return {
     ...common,

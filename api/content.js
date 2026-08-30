@@ -48,7 +48,7 @@ export async function PUT(request) {
     return json({ error: "invalid_content", message: "La estructura del contenido no es válida." }, { status: 400 });
   }
 
-  const serialized = JSON.stringify({ ...content, schemaVersion: 1, updatedAt: new Date().toISOString() });
+  const serialized = JSON.stringify({ ...content, schemaVersion: 2, updatedAt: new Date().toISOString() });
   if (Buffer.byteLength(serialized, "utf8") > MAX_CONTENT_BYTES) {
     return json({ error: "content_too_large", message: "El contenido supera el tamaño permitido." }, { status: 413 });
   }

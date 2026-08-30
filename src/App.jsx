@@ -3,9 +3,11 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnimatedContent, ClickSpark, FadeContent, StarBorder } from "@appletosolutions/reactbits";
 import {
   ArrowRight,
-  Copy,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  CreditCard,
   ExternalLink,
-  Mail,
   Menu,
   MessageCircle,
   Minus,
@@ -25,11 +27,11 @@ import {
   getColorHex,
 } from "./data";
 import { normalizeCmsContent } from "./cmsDefaults";
-import { loadCmsContent } from "./cmsClient";
+import { createOrder, loadCmsContent } from "./cmsClient";
 
 const STORAGE_KEY = "asolea-cart-v1";
 const THANK_YOU_MESSAGE =
-  "Gracias por tu compra. En los próximos minutos nos comunicaremos contigo para confirmar disponibilidad, el valor del envío y enviarte los datos para realizar el pago.";
+  "Tu pedido quedó pendiente de verificación. Adjunta el comprobante en WhatsApp para que podamos confirmar el pago y el envío.";
 const SUPPORT_MESSAGE = "Hola, tengo una duda sobre Asolea.";
 
 const INITIAL_CHECKOUT_FORM = {
@@ -90,37 +92,23 @@ function buildWhatsAppUrl(message, branding = CONFIG) {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
-function buildEmailUrl(message, branding = CONFIG) {
-  const recipient = branding.email || "";
-  const subject = "Pedido Asolea";
-  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+function buildCheckoutMessage(order) {
+  const lines = [`Hola, acabo de realizar el pedido ${order.id} en Asolea.`, ""];
+  order.items.forEach((item) => lines.push(`• ${item.name}${item.size ? ` · Talla ${item.size}` : ""}${item.color ? ` · ${item.color}` : ""} x${item.qty}`));
+  lines.push("", `Total pagado: ${formatMoney(order.total)}`, "", `Nombre: ${order.customer.name}`, `Celular: ${order.customer.phone}`, `Correo: ${order.customer.email}`, `Ciudad: ${order.customer.city}`, `Dirección: ${order.customer.address}`);
+  if (order.customer.notes) lines.push(`Observaciones: ${order.customer.notes}`);
+  lines.push("", "Adjunto en este chat el comprobante de pago para su verificación. Quedo atenta a la confirmación y fecha de envío.");
+  return lines.join("\n");
 }
 
-function buildCheckoutMessage(cartItems, form, subtotal) {
-  const lines = ["Hola, quiero realizar este pedido de Asolea.", ""];
+function isSoldOut(product) {
+  return product.status === "soldout" || (product.status === "available" && Number(product.stock) <= 0);
+}
 
-  cartItems.forEach((item) => {
-    const quantity = item.qty > 1 ? ` x${item.qty}` : "";
-    lines.push(`• ${item.product.name}${item.variant ? ` – ${item.variant}` : ""}${quantity}`);
-  });
-
-  lines.push("");
-  lines.push(`Subtotal: ${formatMoney(subtotal)}`);
-  lines.push("");
-  lines.push(`Nombre: ${form.name}`);
-  lines.push(`Celular: ${form.phone}`);
-  lines.push(`Correo: ${form.email}`);
-  lines.push(`Ciudad: ${form.city}`);
-  lines.push(`Dirección: ${form.address}`);
-
-  if (form.notes.trim()) {
-    lines.push(`Observaciones: ${form.notes.trim()}`);
-  }
-
-  lines.push("");
-  lines.push("Quedo atenta al valor del envío y a los datos para realizar el pago.");
-
-  return lines.join("\n");
+function availabilityLabel(product) {
+  if (product.status === "soon") return "Próximamente";
+  if (isSoldOut(product)) return "Agotado · Disponible por encargo";
+  return product.availability || "En stock";
 }
 
 function scrollToSection(id) {
@@ -301,11 +289,14 @@ function App() {
   const [cart, setCart] = useState(loadCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState("details");
+  const [orderSubmitting, setOrderSubmitting] = useState(false);
   const [productModal, setProductModal] = useState(INITIAL_PRODUCT_MODAL);
   const [checkoutForm, setCheckoutForm] = useState(INITIAL_CHECKOUT_FORM);
   const [toast, setToast] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(true);
+  const [instagramIndex, setInstagramIndex] = useState(0);
 
   const productsById = useMemo(() => new Map(content.products.map((product) => [product.id, product])), [content.products]);
 
@@ -330,6 +321,8 @@ function App() {
   );
 
   const subtotal = useMemo(() => cartItems.reduce((total, item) => total + item.lineTotal, 0), [cartItems]);
+  const shippingFee = Math.max(0, Number(content.payment?.shippingFee) || 0);
+  const orderTotal = subtotal + shippingFee;
 
   const filteredProducts = useMemo(() => {
     if (filter === "Todos") {
@@ -468,8 +461,13 @@ function App() {
   }
 
   function addToCart(product, options = {}) {
-    if (product.status !== "available" || typeof product.price !== "number") {
-      showToast("Este producto está próximamente. Escríbenos por WhatsApp para reservarlo.");
+    if (product.status === "soon" || typeof product.price !== "number") {
+      showToast("Este producto estará disponible próximamente.");
+      return;
+    }
+
+    if (isSoldOut(product)) {
+      requestProduct(product);
       return;
     }
 
@@ -486,6 +484,10 @@ function App() {
       const existingIndex = next.findIndex((currentItem) => buildCartKey(currentItem) === key);
 
       if (existingIndex >= 0) {
+        if (next[existingIndex].qty >= Number(product.stock)) {
+          showToast(`Solo quedan ${product.stock} unidades disponibles.`);
+          return current;
+        }
         next[existingIndex] = {
           ...next[existingIndex],
           qty: next[existingIndex].qty + 1,
@@ -508,9 +510,15 @@ function App() {
             return item;
           }
 
+          const product = productsById.get(item.productId);
+          const nextQty = item.qty + delta;
+          if (delta > 0 && product && nextQty > Number(product.stock)) {
+            showToast(`Solo quedan ${product.stock} unidades de ${product.name}.`);
+            return item;
+          }
           return {
             ...item,
-            qty: item.qty + delta,
+            qty: nextQty,
           };
         })
         .filter((item) => item.qty > 0),
@@ -534,21 +542,18 @@ function App() {
 
     setCartOpen(false);
     setToast("");
+    setCheckoutStep("details");
     setCheckoutOpen(true);
   }
 
-  async function copyCheckoutMessage(message) {
-    try {
-      await navigator.clipboard.writeText(message);
-      showToast("Resumen copiado.");
-    } catch {
-      showToast("No se pudo copiar el resumen.");
-    }
+  function requestProduct(product) {
+    const message = `Hola, me interesa encargar ${product.name} de Asolea, actualmente agotado. ¿Podrían confirmarme disponibilidad y fecha estimada?`;
+    window.open(buildWhatsAppUrl(message, content.branding), "_blank", "noopener,noreferrer");
   }
 
-  function sendOrder(method) {
+  function proceedToPayment() {
     if (!cart.length) {
-      showToast("Agrega productos al carrito antes de enviar el pedido.");
+      showToast("Agrega productos al carrito antes de continuar.");
       return;
     }
 
@@ -557,13 +562,35 @@ function App() {
       return;
     }
 
-    const message = buildCheckoutMessage(cartItems, checkoutForm, subtotal);
-    const url = method === "email" ? buildEmailUrl(message, content.branding) : buildWhatsAppUrl(message, content.branding);
+    setCheckoutStep("payment");
+  }
 
-    window.open(url, "_blank", "noopener,noreferrer");
-    showToast(THANK_YOU_MESSAGE);
-    setCheckoutOpen(false);
-    setCartOpen(false);
+  async function confirmOrder() {
+    if (orderSubmitting) return;
+    const whatsappWindow = window.open("about:blank", "_blank");
+    setOrderSubmitting(true);
+
+    try {
+      const result = await createOrder({
+        customer: checkoutForm,
+        items: cartItems.map((item) => ({ productId: item.product.id, size: item.size, color: item.color, qty: item.qty })),
+      });
+      const message = buildCheckoutMessage(result.order);
+      const url = buildWhatsAppUrl(message, content.branding);
+      if (whatsappWindow) whatsappWindow.location.href = url;
+      else window.location.href = url;
+
+      showToast(THANK_YOU_MESSAGE);
+      setCart([]);
+      setCheckoutOpen(false);
+      setCartOpen(false);
+      setCheckoutStep("details");
+    } catch (error) {
+      whatsappWindow?.close();
+      showToast(error.message);
+    } finally {
+      setOrderSubmitting(false);
+    }
   }
 
   function sendSupportMessage() {
@@ -695,6 +722,17 @@ function App() {
       );
     }
 
+    if (section.type === "sizeGuide") {
+      return (
+        <section className="band band--size-guide" id={section.id} key={section.id}>
+          <div className="shell size-guide-layout">
+            <div className="size-guide-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p><button className="button button--dark" type="button" onClick={() => sendSupportMessage()}>Necesito ayuda con mi talla<MessageCircle /></button></div>
+            <button className="size-guide-layout__visual" type="button" onClick={() => window.open(section.image, "_blank", "noopener,noreferrer")} aria-label="Abrir guía de tallas en tamaño completo"><img src={section.image} alt="Guía de tallas Asolea con medidas de busto, cintura y cadera" loading="lazy" /><span>Ver guía completa <ZoomIn /></span></button>
+          </div>
+        </section>
+      );
+    }
+
     if (section.type === "faq") {
       return (
         <section className="band band--faq" id={section.id} key={section.id}>
@@ -704,11 +742,13 @@ function App() {
     }
 
     if (section.type === "instagram") {
+      const posts = section.posts || [];
+      const visiblePosts = posts.length <= 3 ? posts : Array.from({ length: 3 }, (_, offset) => posts[(instagramIndex + offset) % posts.length]);
       return (
         <section className="band band--instagram" id={section.id} key={section.id}>
           <div className="shell">
             <div className="section-head section-head--split"><div><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2></div><a className="button button--dark button--inline" href={content.branding.instagramUrl} target="_blank" rel="noreferrer"><span className="icon-slot" aria-hidden="true"><Camera /></span>{section.buttonLabel || "Seguir la marca"}<span className="icon-slot" aria-hidden="true"><ExternalLink /></span></a></div>
-            <FadeContent blur duration={700} threshold={0.1}><div className="instagram-grid" aria-live="polite">{(section.posts || []).map((post, index) => <article className="instagram-card" key={post.id || `${post.title}-${index}`}><img src={post.image} alt={post.title} loading="lazy" /><div className="instagram-card__overlay"><strong>{post.title}</strong><span>{post.caption}</span></div></article>)}</div></FadeContent>
+            <div className="instagram-carousel"><button className="instagram-carousel__control" type="button" onClick={() => setInstagramIndex((current) => (current - 1 + posts.length) % posts.length)} disabled={posts.length <= 3} aria-label="Publicaciones anteriores"><ChevronLeft /></button><FadeContent blur duration={700} threshold={0.1}><div className="instagram-grid" aria-live="polite">{visiblePosts.map((post, index) => <article className="instagram-card" key={`${post.id || post.title}-${instagramIndex}-${index}`}><img src={post.image} alt={post.title} loading="lazy" /><div className="instagram-card__overlay"><strong>{post.title}</strong><span>{post.caption}</span></div></article>)}</div></FadeContent><button className="instagram-carousel__control" type="button" onClick={() => setInstagramIndex((current) => (current + 1) % posts.length)} disabled={posts.length <= 3} aria-label="Siguientes publicaciones"><ChevronRight /></button></div>
           </div>
         </section>
       );
@@ -1176,7 +1216,7 @@ function App() {
             <strong>{formatMoney(subtotal)}</strong>
           </div>
           <p className="drawer__note">
-            Al finalizar compra generamos el pedido para revisarlo contigo y confirmar disponibilidad, envío y pago.
+            Completa tus datos, realiza el pago y envía el comprobante por WhatsApp para verificar tu compra.
           </p>
           <div className="drawer__actions">
             <button className="button button--dark" type="button" onClick={handleCheckoutOpen}>
@@ -1258,9 +1298,9 @@ function App() {
                     <p className="modal__description">{selectedProduct.description}</p>
 
                     <span
-                      className={`modal__stock ${selectedProduct.status === "soon" ? "is-soon" : ""}`}
+                      className={`modal__stock ${selectedProduct.status === "soon" ? "is-soon" : isSoldOut(selectedProduct) ? "is-soldout" : ""}`}
                     >
-                      {selectedProduct.availability}
+                      {availabilityLabel(selectedProduct)}
                     </span>
 
                     <div>
@@ -1330,6 +1370,11 @@ function App() {
                             <MessageCircle />
                           </span>
                         </button>
+                      ) : isSoldOut(selectedProduct) ? (
+                        <button className="button button--dark" type="button" onClick={() => requestProduct(selectedProduct)}>
+                          Encargar por WhatsApp
+                          <span className="icon-slot" aria-hidden="true"><MessageCircle /></span>
+                        </button>
                       ) : (
                         <button
                           className="button button--dark"
@@ -1382,11 +1427,10 @@ function App() {
               </button>
 
               <div className="modal__content">
-                <span className="eyebrow">Finalizar compra</span>
-                <h2>Datos de contacto</h2>
+                <span className="eyebrow">Paso {checkoutStep === "details" ? "1 de 2" : "2 de 2"}</span>
+                <h2>{checkoutStep === "details" ? "Datos de contacto y envío" : content.payment.title}</h2>
                 <p className="drawer__note" style={{ marginTop: 12 }}>
-                  No hay pago automático. Enviamos el pedido para revisarlo contigo y confirmar disponibilidad, envío
-                  y pago.
+                  {checkoutStep === "details" ? "Revisa tu pedido y completa la información que usaremos para coordinar la entrega." : content.payment.instructions}
                 </p>
 
                 <div className="checkout-summary">
@@ -1406,110 +1450,45 @@ function App() {
                     <span>Subtotal</span>
                     <strong>{formatMoney(subtotal)}</strong>
                   </div>
+                  <div className="checkout-summary__row">
+                    <span>Envío</span>
+                    <strong>{shippingFee > 0 ? formatMoney(shippingFee) : "Sin costo adicional"}</strong>
+                  </div>
+                  <div className="checkout-summary__row checkout-summary__row--total">
+                    <span>Total a pagar</span>
+                    <strong>{formatMoney(orderTotal)}</strong>
+                  </div>
                 </div>
 
-                <form
-                  className="checkout-form"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    sendOrder("whatsapp");
-                  }}
-                >
-                  <div className="checkout-form__grid">
-                    <label className="field">
-                      <span>Nombre</span>
-                      <input
-                        value={checkoutForm.name}
-                        onChange={(event) =>
-                          setCheckoutForm((current) => ({ ...current, name: event.target.value }))
-                        }
-                        required
-                      />
-                    </label>
-
-                    <label className="field">
-                      <span>Celular</span>
-                      <input
-                        value={checkoutForm.phone}
-                        onChange={(event) =>
-                          setCheckoutForm((current) => ({ ...current, phone: event.target.value }))
-                        }
-                        required
-                      />
-                    </label>
-
-                    <label className="field">
-                      <span>Correo</span>
-                      <input
-                        type="email"
-                        value={checkoutForm.email}
-                        onChange={(event) =>
-                          setCheckoutForm((current) => ({ ...current, email: event.target.value }))
-                        }
-                        required
-                      />
-                    </label>
-
-                    <label className="field">
-                      <span>Ciudad</span>
-                      <input
-                        value={checkoutForm.city}
-                        onChange={(event) =>
-                          setCheckoutForm((current) => ({ ...current, city: event.target.value }))
-                        }
-                        required
-                      />
-                    </label>
+                {checkoutStep === "details" ? (
+                  <form className="checkout-form" onSubmit={(event) => { event.preventDefault(); proceedToPayment(); }}>
+                    <div className="checkout-form__grid">
+                      <label className="field"><span>Nombre</span><input value={checkoutForm.name} onChange={(event) => setCheckoutForm((current) => ({ ...current, name: event.target.value }))} required /></label>
+                      <label className="field"><span>Celular</span><input type="tel" value={checkoutForm.phone} onChange={(event) => setCheckoutForm((current) => ({ ...current, phone: event.target.value }))} required /></label>
+                      <label className="field"><span>Correo</span><input type="email" value={checkoutForm.email} onChange={(event) => setCheckoutForm((current) => ({ ...current, email: event.target.value }))} required /></label>
+                      <label className="field"><span>Ciudad</span><input value={checkoutForm.city} onChange={(event) => setCheckoutForm((current) => ({ ...current, city: event.target.value }))} required /></label>
+                    </div>
+                    <label className="field"><span>Dirección</span><input value={checkoutForm.address} onChange={(event) => setCheckoutForm((current) => ({ ...current, address: event.target.value }))} required /></label>
+                    <label className="field"><span>Observaciones</span><textarea value={checkoutForm.notes} onChange={(event) => setCheckoutForm((current) => ({ ...current, notes: event.target.value }))} /></label>
+                    <div className="checkout-actions"><button className="button button--dark" type="submit">Proceder al pago<span className="icon-slot" aria-hidden="true"><CreditCard /></span></button></div>
+                  </form>
+                ) : (
+                  <div className="payment-step">
+                    <div className="payment-step__grid">
+                      <img className="payment-step__qr" src={content.payment.qrImage} alt={`Código QR de pago ${content.payment.bankName}`} />
+                      <div className="payment-step__details">
+                        <span className="eyebrow">Transferencia bancaria</span>
+                        <h3>{content.payment.bankName}</h3>
+                        <dl><div><dt>Número de cuenta</dt><dd>{content.payment.accountNumber}</dd></div><div><dt>Tipo de cuenta</dt><dd>{content.payment.accountType}</dd></div><div><dt>Llave Bre-B</dt><dd>{content.payment.brebKey}</dd></div><div><dt>Valor exacto</dt><dd>{formatMoney(orderTotal)}</dd></div></dl>
+                        <p><CheckCircle2 /> Después de pagar, pulsa el botón y adjunta manualmente el comprobante en WhatsApp.</p>
+                      </div>
+                    </div>
+                    <div className="checkout-actions">
+                      <button className="button button--dark" type="button" onClick={confirmOrder} disabled={orderSubmitting}>{orderSubmitting ? "Creando pedido…" : "Confirmar y enviar comprobante"}<span className="icon-slot" aria-hidden="true"><Send /></span></button>
+                      <button className="button button--light" type="button" onClick={() => setCheckoutStep("details")} disabled={orderSubmitting}>Volver a mis datos</button>
+                    </div>
                   </div>
-
-                  <label className="field">
-                    <span>Dirección</span>
-                    <input
-                      value={checkoutForm.address}
-                      onChange={(event) =>
-                        setCheckoutForm((current) => ({ ...current, address: event.target.value }))
-                      }
-                      required
-                    />
-                  </label>
-
-                  <label className="field">
-                    <span>Observaciones</span>
-                    <textarea
-                      value={checkoutForm.notes}
-                      onChange={(event) =>
-                        setCheckoutForm((current) => ({ ...current, notes: event.target.value }))
-                      }
-                    />
-                  </label>
-
-                  <div className="checkout-actions">
-                    <button className="button button--dark" type="submit">
-                      Enviar por WhatsApp
-                      <span className="icon-slot" aria-hidden="true">
-                        <Send />
-                      </span>
-                    </button>
-
-                    <button className="button button--light" type="button" onClick={() => sendOrder("email")}>
-                      Enviar por correo
-                      <span className="icon-slot" aria-hidden="true">
-                        <Mail />
-                      </span>
-                    </button>
-
-                    <button
-                      className="button button--light"
-                      type="button"
-                      onClick={() => copyCheckoutMessage(buildCheckoutMessage(cartItems, checkoutForm, subtotal))}
-                    >
-                      Copiar resumen
-                      <span className="icon-slot" aria-hidden="true">
-                        <Copy />
-                      </span>
-                    </button>
-                  </div>
-                </form>
+                )}
               </div>
             </motion.div>
           </div>
@@ -1524,7 +1503,7 @@ function App() {
 }
 
 function ProductCard({ product, onOpen, onQuickAdd }) {
-  const quickAddDisabled = product.status !== "available" || typeof product.price !== "number";
+  const quickAddDisabled = product.status === "soon" || typeof product.price !== "number";
 
   return (
     <article className="product-card">
@@ -1536,7 +1515,7 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
       >
         <img src={product.images[0]} alt={product.name} loading="lazy" />
         <span className="product-card__badge">
-          {product.status === "soon" ? "Próximamente" : product.featured ? "Destacado" : product.availability}
+          {product.status === "soon" ? "Próximamente" : isSoldOut(product) ? "Agotado · Por encargo" : product.featured ? "Destacado" : availabilityLabel(product)}
         </span>
       </button>
 
@@ -1561,8 +1540,8 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
         <div className="product-card__footer">
           <div>
             <strong className="price">{formatMoney(product.price)}</strong>
-            <span className={`status ${product.status === "soon" ? "is-soon" : "is-available"}`}>
-              {product.availability}
+            <span className={`status ${product.status === "soon" ? "is-soon" : isSoldOut(product) ? "is-soldout" : "is-available"}`}>
+              {availabilityLabel(product)}
             </span>
           </div>
 
@@ -1575,10 +1554,10 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
               type="button"
               disabled={quickAddDisabled}
               onClick={() => onQuickAdd(product)}
-              aria-label={`Agregar ${product.name} al carrito`}
+              aria-label={isSoldOut(product) ? `Encargar ${product.name} por WhatsApp` : `Agregar ${product.name} al carrito`}
             >
               <span className="icon-slot" aria-hidden="true">
-                <ShoppingBag />
+                {isSoldOut(product) ? <MessageCircle /> : <ShoppingBag />}
               </span>
             </button>
           </div>
