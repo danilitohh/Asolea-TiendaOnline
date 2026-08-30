@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  CreditCard,
   ExternalLink,
   Menu,
   MessageCircle,
@@ -30,6 +29,7 @@ import { normalizeCmsContent } from "./cmsDefaults";
 import { createOrder, loadCmsContent } from "./cmsClient";
 import Ferrofluid from "./components/Ferrofluid";
 import RippleDistortion from "./components/RippleDistortion";
+import Stepper, { Step } from "./components/Stepper";
 
 const STORAGE_KEY = "asolea-cart-v1";
 const FERROFLUID_COLORS = ["#0a586d", "#8fcbd3", "#f06f5f", "#f6b647"];
@@ -300,7 +300,7 @@ function App() {
   const [cart, setCart] = useState(loadCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [checkoutStep, setCheckoutStep] = useState("details");
+  const [checkoutStep, setCheckoutStep] = useState(1);
   const [orderSubmitting, setOrderSubmitting] = useState(false);
   const [productModal, setProductModal] = useState(INITIAL_PRODUCT_MODAL);
   const [checkoutForm, setCheckoutForm] = useState(INITIAL_CHECKOUT_FORM);
@@ -553,7 +553,7 @@ function App() {
 
     setCartOpen(false);
     setToast("");
-    setCheckoutStep("details");
+    setCheckoutStep(1);
     setCheckoutOpen(true);
   }
 
@@ -562,22 +562,32 @@ function App() {
     window.open(buildWhatsAppUrl(message, content.branding), "_blank", "noopener,noreferrer");
   }
 
-  function proceedToPayment() {
+  function validateCheckoutDetails() {
     if (!cart.length) {
       showToast("Agrega productos al carrito antes de continuar.");
-      return;
+      return false;
     }
 
-    if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.email || !checkoutForm.city || !checkoutForm.address) {
+    if (!checkoutForm.name.trim() || !checkoutForm.phone.trim() || !checkoutForm.email.trim() || !checkoutForm.city.trim() || !checkoutForm.address.trim()) {
       showToast("Completa nombre, celular, correo, ciudad y dirección.");
-      return;
+      return false;
     }
 
-    setCheckoutStep("payment");
+    if (!/^\S+@\S+\.\S+$/.test(checkoutForm.email.trim())) {
+      showToast("Escribe un correo electrónico válido.");
+      return false;
+    }
+
+    if (checkoutForm.phone.replace(/\D/g, "").length < 7) {
+      showToast("Escribe un número de celular válido.");
+      return false;
+    }
+
+    return true;
   }
 
   async function confirmOrder() {
-    if (orderSubmitting) return;
+    if (orderSubmitting) return false;
     const whatsappWindow = window.open("about:blank", "_blank");
     setOrderSubmitting(true);
 
@@ -595,10 +605,12 @@ function App() {
       setCart([]);
       setCheckoutOpen(false);
       setCartOpen(false);
-      setCheckoutStep("details");
+      setCheckoutStep(1);
+      return true;
     } catch (error) {
       whatsappWindow?.close();
       showToast(error.message);
+      return false;
     } finally {
       setOrderSubmitting(false);
     }
@@ -1472,69 +1484,89 @@ function App() {
                 </span>
               </button>
 
-              <div className="modal__content">
-                <span className="eyebrow">Paso {checkoutStep === "details" ? "1 de 2" : "2 de 2"}</span>
-                <h2>{checkoutStep === "details" ? "Datos de contacto y envío" : content.payment.title}</h2>
-                <p className="drawer__note" style={{ marginTop: 12 }}>
-                  {checkoutStep === "details" ? "Revisa tu pedido y completa la información que usaremos para coordinar la entrega." : content.payment.instructions}
-                </p>
-
-                <div className="checkout-summary">
-                  <strong>Resumen del pedido</strong>
-                  <div className="checkout-summary__items">
-                    {cartItems.map((item) => (
-                      <div className="checkout-summary__row" key={buildCartKey(item)}>
-                        <span>
-                          {item.product.name}
-                          {item.variant ? ` · ${item.variant}` : ""}
-                        </span>
-                        <strong>{formatMoney(item.lineTotal)}</strong>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="checkout-summary__row">
-                    <span>Subtotal</span>
-                    <strong>{formatMoney(subtotal)}</strong>
-                  </div>
-                  <div className="checkout-summary__row">
-                    <span>Envío</span>
-                    <strong>{shippingFee > 0 ? formatMoney(shippingFee) : "Sin costo adicional"}</strong>
-                  </div>
-                  <div className="checkout-summary__row checkout-summary__row--total">
-                    <span>Total a pagar</span>
-                    <strong>{formatMoney(orderTotal)}</strong>
-                  </div>
+              <div className="modal__content modal__content--checkout">
+                <div className="checkout-intro">
+                  <span className="eyebrow">Compra segura y asistida</span>
+                  <h2>Finaliza tu pedido</h2>
+                  <p>Completa los tres pasos. El pedido quedará pendiente hasta que Asolea verifique tu comprobante.</p>
                 </div>
 
-                {checkoutStep === "details" ? (
-                  <form className="checkout-form" onSubmit={(event) => { event.preventDefault(); proceedToPayment(); }}>
-                    <div className="checkout-form__grid">
-                      <label className="field"><span>Nombre</span><input value={checkoutForm.name} onChange={(event) => setCheckoutForm((current) => ({ ...current, name: event.target.value }))} required /></label>
-                      <label className="field"><span>Celular</span><input type="tel" value={checkoutForm.phone} onChange={(event) => setCheckoutForm((current) => ({ ...current, phone: event.target.value }))} required /></label>
-                      <label className="field"><span>Correo</span><input type="email" value={checkoutForm.email} onChange={(event) => setCheckoutForm((current) => ({ ...current, email: event.target.value }))} required /></label>
-                      <label className="field"><span>Ciudad</span><input value={checkoutForm.city} onChange={(event) => setCheckoutForm((current) => ({ ...current, city: event.target.value }))} required /></label>
+                <Stepper
+                  initialStep={checkoutStep}
+                  onStepChange={setCheckoutStep}
+                  onBeforeNext={(step) => (step === 1 ? validateCheckoutDetails() : true)}
+                  onFinalStepCompleted={confirmOrder}
+                  stepLabels={["Envío", "Revisión", "Pago"]}
+                  disableStepIndicators
+                  backButtonText="Volver"
+                  nextButtonText={(step) => (step === 1 ? "Revisar pedido" : "Proceder al pago")}
+                  completeButtonText={orderSubmitting ? "Creando pedido…" : "Confirmar y abrir WhatsApp"}
+                  backButtonProps={{ disabled: orderSubmitting }}
+                  nextButtonProps={{ disabled: orderSubmitting }}
+                >
+                  <Step>
+                    <div className="checkout-step__heading">
+                      <span className="eyebrow">Contacto y entrega</span>
+                      <h3>¿Dónde enviamos tu pedido?</h3>
+                      <p>Usaremos estos datos únicamente para confirmar la compra y coordinar la entrega.</p>
                     </div>
-                    <label className="field"><span>Dirección</span><input value={checkoutForm.address} onChange={(event) => setCheckoutForm((current) => ({ ...current, address: event.target.value }))} required /></label>
-                    <label className="field"><span>Observaciones</span><textarea value={checkoutForm.notes} onChange={(event) => setCheckoutForm((current) => ({ ...current, notes: event.target.value }))} /></label>
-                    <div className="checkout-actions"><button className="button button--dark" type="submit">Proceder al pago<span className="icon-slot" aria-hidden="true"><CreditCard /></span></button></div>
-                  </form>
-                ) : (
-                  <div className="payment-step">
-                    <div className="payment-step__grid">
-                      <img className="payment-step__qr" src={content.payment.qrImage} alt={`Código QR de pago ${content.payment.bankName}`} />
-                      <div className="payment-step__details">
-                        <span className="eyebrow">Transferencia bancaria</span>
-                        <h3>{content.payment.bankName}</h3>
-                        <dl><div><dt>Número de cuenta</dt><dd>{content.payment.accountNumber}</dd></div><div><dt>Tipo de cuenta</dt><dd>{content.payment.accountType}</dd></div><div><dt>Llave Bre-B</dt><dd>{content.payment.brebKey}</dd></div><div><dt>Valor exacto</dt><dd>{formatMoney(orderTotal)}</dd></div></dl>
-                        <p><CheckCircle2 /> Después de pagar, pulsa el botón y adjunta manualmente el comprobante en WhatsApp.</p>
+                    <form className="checkout-form" onSubmit={(event) => event.preventDefault()}>
+                      <div className="checkout-form__grid">
+                        <label className="field"><span>Nombre completo</span><input autoComplete="name" value={checkoutForm.name} onChange={(event) => setCheckoutForm((current) => ({ ...current, name: event.target.value }))} required /></label>
+                        <label className="field"><span>Celular</span><input type="tel" inputMode="tel" autoComplete="tel" value={checkoutForm.phone} onChange={(event) => setCheckoutForm((current) => ({ ...current, phone: event.target.value }))} required /></label>
+                        <label className="field"><span>Correo</span><input type="email" inputMode="email" autoComplete="email" value={checkoutForm.email} onChange={(event) => setCheckoutForm((current) => ({ ...current, email: event.target.value }))} required /></label>
+                        <label className="field"><span>Ciudad</span><input autoComplete="address-level2" value={checkoutForm.city} onChange={(event) => setCheckoutForm((current) => ({ ...current, city: event.target.value }))} required /></label>
+                      </div>
+                      <label className="field"><span>Dirección</span><input autoComplete="street-address" value={checkoutForm.address} onChange={(event) => setCheckoutForm((current) => ({ ...current, address: event.target.value }))} required /></label>
+                      <label className="field"><span>Observaciones <small>(opcional)</small></span><textarea value={checkoutForm.notes} onChange={(event) => setCheckoutForm((current) => ({ ...current, notes: event.target.value }))} placeholder="Apartamento, indicaciones de entrega o alguna nota para tu pedido." /></label>
+                    </form>
+                  </Step>
+
+                  <Step>
+                    <div className="checkout-step__heading">
+                      <span className="eyebrow">Revisión final</span>
+                      <h3>Confirma tu pedido</h3>
+                      <p>Comprueba los productos, la dirección y el valor exacto antes de continuar al pago.</p>
+                    </div>
+                    <div className="checkout-summary">
+                      <strong>Resumen del pedido</strong>
+                      <div className="checkout-summary__items">
+                        {cartItems.map((item) => (
+                          <div className="checkout-summary__row" key={buildCartKey(item)}>
+                            <span>{item.product.name}{item.variant ? ` · ${item.variant}` : ""} × {item.qty}</span>
+                            <strong>{formatMoney(item.lineTotal)}</strong>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="checkout-summary__row"><span>Subtotal</span><strong>{formatMoney(subtotal)}</strong></div>
+                      <div className="checkout-summary__row"><span>Envío</span><strong>{shippingFee > 0 ? formatMoney(shippingFee) : "Sin costo adicional"}</strong></div>
+                      <div className="checkout-summary__row checkout-summary__row--total"><span>Total a pagar</span><strong>{formatMoney(orderTotal)}</strong></div>
+                    </div>
+                    <div className="checkout-contact-review">
+                      <div><span>Cliente</span><strong>{checkoutForm.name}</strong><small>{checkoutForm.phone} · {checkoutForm.email}</small></div>
+                      <div><span>Entrega</span><strong>{checkoutForm.city}</strong><small>{checkoutForm.address}</small></div>
+                    </div>
+                  </Step>
+
+                  <Step>
+                    <div className="checkout-step__heading">
+                      <span className="eyebrow">Transferencia bancaria</span>
+                      <h3>{content.payment.title}</h3>
+                      <p>{content.payment.instructions}</p>
+                    </div>
+                    <div className="payment-step">
+                      <div className="payment-step__grid">
+                        <img className="payment-step__qr" src={content.payment.qrImage} alt={`Código QR de pago ${content.payment.bankName}`} />
+                        <div className="payment-step__details">
+                          <span className="eyebrow">Datos para pagar</span>
+                          <h3>{content.payment.bankName}</h3>
+                          <dl><div><dt>Número de cuenta</dt><dd>{content.payment.accountNumber}</dd></div><div><dt>Tipo de cuenta</dt><dd>{content.payment.accountType}</dd></div><div><dt>Llave Bre-B</dt><dd>{content.payment.brebKey}</dd></div><div><dt>Valor exacto</dt><dd>{formatMoney(orderTotal)}</dd></div></dl>
+                          <p><CheckCircle2 /> Después de pagar, confirma el pedido y adjunta manualmente el comprobante en WhatsApp.</p>
+                        </div>
                       </div>
                     </div>
-                    <div className="checkout-actions">
-                      <button className="button button--dark" type="button" onClick={confirmOrder} disabled={orderSubmitting}>{orderSubmitting ? "Creando pedido…" : "Confirmar y enviar comprobante"}<span className="icon-slot" aria-hidden="true"><Send /></span></button>
-                      <button className="button button--light" type="button" onClick={() => setCheckoutStep("details")} disabled={orderSubmitting}>Volver a mis datos</button>
-                    </div>
-                  </div>
-                )}
+                  </Step>
+                </Stepper>
               </div>
             </motion.div>
           </div>

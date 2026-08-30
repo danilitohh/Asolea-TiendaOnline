@@ -1171,7 +1171,7 @@ button {
 }
 
 .modal__panel--checkout {
-  width: min(820px, calc(100vw - 32px));
+  width: min(920px, calc(100vw - 32px));
 }
 
 .modal__panel--contact {
@@ -1401,6 +1401,97 @@ button {
 .checkout-form {
   display: grid;
   gap: 14px;
+}
+
+.modal__content--checkout {
+  padding: 30px;
+}
+
+.checkout-intro {
+  max-width: 680px;
+  margin-bottom: 22px;
+  padding-right: 54px;
+}
+
+.checkout-intro h2 {
+  margin: 8px 0 10px;
+  color: var(--ocean-deep);
+  font-family: Didot, "Bodoni 72", Georgia, serif;
+  font-size: clamp(38px, 5vw, 52px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.checkout-intro p,
+.checkout-step__heading p {
+  margin: 0;
+  color: rgba(6, 59, 76, 0.68);
+  line-height: 1.6;
+}
+
+.checkout-step__heading {
+  margin-bottom: 22px;
+}
+
+.checkout-step__heading h3 {
+  margin: 8px 0 8px;
+  color: var(--ocean-deep);
+  font-family: Didot, "Bodoni 72", Georgia, serif;
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.checkout-step__heading p {
+  max-width: 64ch;
+  font-size: 14px;
+}
+
+.field > span {
+  color: rgba(6, 59, 76, 0.76);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.field > span small {
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.checkout-contact-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.checkout-contact-review > div {
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid rgba(6, 59, 76, 0.1);
+  border-radius: 16px;
+  background: rgba(143, 203, 211, 0.1);
+}
+
+.checkout-contact-review span {
+  color: var(--coral-deep);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.checkout-contact-review strong {
+  color: var(--ocean-deep);
+  font-size: 14px;
+}
+
+.checkout-contact-review small {
+  overflow-wrap: anywhere;
+  color: rgba(6, 59, 76, 0.68);
+  line-height: 1.5;
 }
 
 .checkout-form__grid {
@@ -4157,6 +4248,28 @@ body {
 
   .payment-step__details {
     padding: 20px;
+  }
+
+  .modal__content--checkout {
+    padding: 20px 14px 14px;
+  }
+
+  .checkout-intro {
+    margin-bottom: 16px;
+    padding: 0 48px 0 6px;
+  }
+
+  .checkout-intro h2 {
+    font-size: 38px;
+  }
+
+  .checkout-intro p {
+    font-size: 13px;
+  }
+
+  .checkout-form__grid,
+  .checkout-contact-review {
+    grid-template-columns: 1fr;
   }
 }
 
