@@ -28,6 +28,7 @@ import {
 } from "./data";
 import { normalizeCmsContent } from "./cmsDefaults";
 import { createOrder, loadCmsContent } from "./cmsClient";
+import RippleDistortion from "./components/RippleDistortion";
 
 const STORAGE_KEY = "asolea-cart-v1";
 const THANK_YOU_MESSAGE =
@@ -633,6 +634,23 @@ function App() {
       return (
         <section className="hero" id={section.id} key={section.id}>
           <img className="hero__image" src={section.image} alt={section.title || "Portada Asolea"} />
+          <RippleDistortion
+            className="hero__ripple"
+            src={section.image}
+            brushSize={145}
+            strength={0.035}
+            swirl={0.32}
+            rings={3}
+            spread={3.2}
+            fade={1.8}
+            spacing={13}
+            dispersion={0.018}
+            glint={0.08}
+            tint="#8fcbd3"
+            tintAmount={0.08}
+            grayscale={false}
+            quality="low"
+          />
           <div className="hero__overlay" aria-hidden="true" />
           <div className="hero__content">
             <div className="hero__copy">
