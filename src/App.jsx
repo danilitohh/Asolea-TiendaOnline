@@ -123,7 +123,7 @@ function SectionHeader({ eyebrow, title, description, right }) {
   return (
     <div className="section-head section-head--split">
       <div>
-        <AnimatedContent direction="vertical" distance={24} duration={500} animateOpacity>
+        <AnimatedContent direction="vertical" distance={18} duration={0.55} animateOpacity>
           <div>
             <span className="eyebrow">{eyebrow}</span>
             <h2>{title}</h2>
