@@ -28,9 +28,11 @@ import {
 } from "./data";
 import { normalizeCmsContent } from "./cmsDefaults";
 import { createOrder, loadCmsContent } from "./cmsClient";
+import Ferrofluid from "./components/Ferrofluid";
 import RippleDistortion from "./components/RippleDistortion";
 
 const STORAGE_KEY = "asolea-cart-v1";
+const FERROFLUID_COLORS = ["#0a586d", "#8fcbd3", "#f06f5f", "#f6b647"];
 const THANK_YOU_MESSAGE =
   "Tu pedido quedó pendiente de verificación. Adjunta el comprobante en WhatsApp para que podamos confirmar el pago y el envío.";
 const SUPPORT_MESSAGE = "Hola, tengo una duda sobre Asolea.";
@@ -795,6 +797,26 @@ function App() {
   return (
     <div className="page-shell">
       <AnimatePresence>{introOpen && content.welcome.enabled !== false ? <WelcomeExperience onEnter={enterStore} content={content.welcome} brandName={content.branding.name} wordmark={content.branding.wordmark} /> : null}</AnimatePresence>
+
+      <Ferrofluid
+        className="page-ferrofluid"
+        colors={FERROFLUID_COLORS}
+        backgroundColor="#fff9f2"
+        speed={0.13}
+        scale={1.85}
+        turbulence={0.72}
+        fluidity={0.16}
+        rimWidth={0.25}
+        sharpness={2.8}
+        shimmer={0.55}
+        glow={1.6}
+        flowDirection="down"
+        opacity={0.52}
+        mouseStrength={0.72}
+        mouseRadius={0.2}
+        mouseDampening={0.22}
+        dpr={0.65}
+      />
 
       <header className="site-header">
         <div className="site-header__brand">

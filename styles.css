@@ -69,6 +69,60 @@ button {
   overflow: clip;
 }
 
+.page-ferrofluid {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+}
+
+.cms-page-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.page-shell .band--sand {
+  background:
+    radial-gradient(circle at 94% 10%, rgba(240, 111, 95, 0.22), transparent 28rem),
+    linear-gradient(135deg, rgba(255, 233, 218, 0.84), rgba(246, 214, 199, 0.78) 48%, rgba(248, 230, 214, 0.84));
+}
+
+.page-shell .band--ivory,
+.page-shell .band--faq {
+  background: rgba(255, 249, 242, 0.84);
+}
+
+.page-shell .band--shop {
+  background:
+    linear-gradient(180deg, rgba(143, 203, 211, 0.18), rgba(255, 249, 242, 0.84) 38%),
+    rgba(255, 249, 242, 0.84);
+}
+
+.page-shell .band--size-guide,
+.page-shell .cms-custom--sand {
+  background: linear-gradient(135deg, rgba(255, 249, 242, 0.84), rgba(245, 231, 212, 0.82));
+}
+
+.page-shell .band--collection,
+.page-shell .cms-custom--ocean {
+  background:
+    radial-gradient(circle at 82% 15%, rgba(143, 203, 211, 0.2), transparent 28rem),
+    linear-gradient(145deg, rgba(6, 59, 76, 0.95), rgba(7, 90, 110, 0.94));
+}
+
+.page-shell .band--about,
+.page-shell .cms-custom--coral {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(246, 182, 71, 0.24), transparent 23rem),
+    linear-gradient(132deg, rgba(255, 179, 165, 0.94), rgba(244, 138, 120, 0.92) 55%, rgba(239, 121, 104, 0.93));
+}
+
+.page-shell .band--instagram {
+  background:
+    radial-gradient(circle at 92% 0%, rgba(240, 111, 95, 0.34), transparent 24rem),
+    rgba(6, 59, 76, 0.95);
+}
+
 .shell {
   width: min(1280px, calc(100% - 48px));
   margin: 0 auto;
