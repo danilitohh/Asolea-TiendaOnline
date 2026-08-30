@@ -5036,13 +5036,13 @@ body {
   grid-row: 1;
 }
 
-@media (min-width: 761px) {
+@media (min-width: 901px) {
   .site-header__inner .site-header__menu-toggle {
     display: none;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .page-shell .site-header {
     top: 8px;
     width: calc(100% - 24px);
@@ -5110,6 +5110,9 @@ body {
   }
 
   .page-shell .site-header .site-nav a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
     padding: 11px 8px;
     border-bottom-color: rgba(6, 59, 76, 0.08);
   }
@@ -5123,5 +5126,90 @@ body {
 @media (max-width: 760px) {
   .page-shell .band--collection {
     padding-bottom: 24px;
+  }
+}
+
+/* Responsive finishing: phones and tablets */
+@media (max-width: 1180px) {
+  .page-shell .section-head {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .page-shell .section-head > * {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-shell .welcome__script {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .page-shell .welcome {
+    overflow-y: auto;
+  }
+
+  .page-shell .welcome__layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.82fr) minmax(330px, 1.18fr);
+    gap: clamp(20px, 4vw, 44px);
+    width: min(100% - 40px, 980px);
+    min-height: 100svh;
+    align-items: center;
+  }
+
+  .page-shell .welcome__copy {
+    max-width: 360px;
+    padding: 20px 0;
+  }
+
+  .page-shell .welcome__eyebrow {
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 9px;
+  }
+
+  .page-shell .welcome__eyebrow::before {
+    width: 30px;
+  }
+
+  .page-shell .welcome h1 {
+    max-width: 8ch;
+    font-size: clamp(44px, 7vw, 62px);
+    line-height: 0.82;
+  }
+
+  .page-shell .welcome__script {
+    display: none;
+  }
+
+  .page-shell .welcome__copy > p {
+    display: -webkit-box;
+    max-width: 38ch;
+    overflow: hidden;
+    margin-top: 13px;
+    font-size: 11px;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .page-shell .welcome__button {
+    min-height: 46px;
+    margin-top: 14px;
+    padding-left: 19px;
+    font-size: 10px;
+  }
+
+  .page-shell .welcome__button-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .page-shell .welcome__visual {
+    min-height: 100svh;
   }
 }
