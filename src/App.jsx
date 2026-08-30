@@ -28,6 +28,7 @@ import {
 import { normalizeCmsContent } from "./cmsDefaults";
 import { createOrder, loadCmsContent } from "./cmsClient";
 import Ferrofluid from "./components/Ferrofluid";
+import GlassSurface from "./components/GlassSurface";
 import RippleDistortion from "./components/RippleDistortion";
 import Stepper, { Step } from "./components/Stepper";
 
@@ -831,38 +832,59 @@ function App() {
       />
 
       <header className="site-header">
-        <div className="site-header__brand">
-          <a className="brand-mark" href="#inicio" aria-label="Ir al inicio">
-            <img className="brand-logo brand-logo--header" src={content.branding.wordmark || ASOLEA_ASSETS.wordmark} alt={content.branding.name} />
-          </a>
-        </div>
-
-        <button
-          className="icon-button site-header__menu-toggle"
-          type="button"
-          onClick={() => setMobileNavOpen((current) => !current)}
-          aria-label={mobileNavOpen ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={mobileNavOpen}
+        <GlassSurface
+          className="site-header__glass"
+          width="100%"
+          height="auto"
+          borderRadius={999}
+          borderWidth={0.08}
+          brightness={68}
+          opacity={0.86}
+          blur={13}
+          displace={0.35}
+          backgroundOpacity={0.48}
+          saturation={1.5}
+          distortionScale={-72}
+          redOffset={1}
+          greenOffset={6}
+          blueOffset={11}
+          mixBlendMode="screen"
         >
-          <span className="icon-slot" aria-hidden="true">
-            {mobileNavOpen ? <X /> : <Menu />}
-          </span>
-        </button>
+          <div className="site-header__inner">
+            <div className="site-header__brand">
+              <a className="brand-mark" href="#inicio" aria-label="Ir al inicio">
+                <img className="brand-logo brand-logo--header" src={content.branding.wordmark || ASOLEA_ASSETS.wordmark} alt={content.branding.name} />
+              </a>
+            </div>
 
-        <nav className={`site-nav ${mobileNavOpen ? "is-open" : ""}`} aria-label="Navegación principal">
-          {content.sections.filter((section) => section.enabled !== false && section.navLabel).map((section) => (
-            <a href={`#${section.id}`} onClick={handleNavClick} key={section.id}>{section.navLabel}</a>
-          ))}
-        </nav>
+            <button
+              className="icon-button site-header__menu-toggle"
+              type="button"
+              onClick={() => setMobileNavOpen((current) => !current)}
+              aria-label={mobileNavOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={mobileNavOpen}
+            >
+              <span className="icon-slot" aria-hidden="true">
+                {mobileNavOpen ? <X /> : <Menu />}
+              </span>
+            </button>
 
-        <button className="icon-button cart-launch" type="button" onClick={openCart} aria-label="Abrir carrito">
-          <span className="icon-slot" aria-hidden="true">
-            <ShoppingBag />
-          </span>
-          <span className="cart-count" data-cart-count>
-            {cartCount}
-          </span>
-        </button>
+            <nav className={`site-nav ${mobileNavOpen ? "is-open" : ""}`} aria-label="Navegación principal">
+              {content.sections.filter((section) => section.enabled !== false && section.navLabel).map((section) => (
+                <a href={`#${section.id}`} onClick={handleNavClick} key={section.id}>{section.navLabel}</a>
+              ))}
+            </nav>
+
+            <button className="icon-button cart-launch" type="button" onClick={openCart} aria-label="Abrir carrito">
+              <span className="icon-slot" aria-hidden="true">
+                <ShoppingBag />
+              </span>
+              <span className="cart-count" data-cart-count>
+                {cartCount}
+              </span>
+            </button>
+          </div>
+        </GlassSurface>
       </header>
 
       <main className="cms-page-main" tabIndex={-1}>
