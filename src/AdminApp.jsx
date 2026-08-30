@@ -37,6 +37,7 @@ import {
   saveCmsContent,
   uploadCmsImage,
 } from "./cmsClient";
+import { ASOLEA_ASSETS } from "./data";
 import "./admin.css";
 
 function Field({ label, hint, children, wide = false }) {
@@ -144,7 +145,7 @@ function LoginScreen({ onLogin, configured, error: initialError }) {
       <div className="admin-login__orb admin-login__orb--water" aria-hidden="true" />
       <section className="admin-login__panel">
         <div className="admin-login__brand">
-          <span>Asolea</span>
+          <img className="admin-brand-logo" src={ASOLEA_ASSETS.logo} alt="Asolea" />
           <strong>Administrador</strong>
         </div>
         <div>
@@ -183,6 +184,7 @@ function BrandingEditor({ content, updateBranding }) {
   return (
     <EditorCard eyebrow="Configuración general" title="Identidad y contacto" description="Estos datos se usan en la navegación, el pie de página y los enlaces de contacto.">
       <div className="admin-form-grid">
+        <ImageField label="Logo de la marca" value={branding.logo || ASOLEA_ASSETS.logo} onChange={(logo) => updateBranding({ logo })} wide />
         <TextField label="Nombre de la marca" value={branding.name} onChange={(name) => updateBranding({ name })} />
         <TextField label="Subtítulo" value={branding.subtitle} onChange={(subtitle) => updateBranding({ subtitle })} />
         <TextField label="WhatsApp" value={branding.whatsappNumber} onChange={(whatsappNumber) => updateBranding({ whatsappNumber })} hint="Incluye el indicativo del país, solo números." />
@@ -206,7 +208,6 @@ function WelcomeEditor({ welcome, updateWelcome }) {
         <TextField label="Título" value={welcome.title} onChange={(title) => updateWelcome({ title })} multiline rows={3} hint="Usa Enter para dividir el título en líneas." />
         <TextField label="Descripción" value={welcome.description} onChange={(description) => updateWelcome({ description })} multiline rows={4} />
         <TextField label="Texto del botón" value={welcome.buttonLabel} onChange={(buttonLabel) => updateWelcome({ buttonLabel })} />
-        <TextField label="Sello decorativo" value={welcome.stamp} onChange={(stamp) => updateWelcome({ stamp })} />
         <ImageField label="Imagen principal" value={welcome.mainImage} onChange={(mainImage) => updateWelcome({ mainImage })} />
         <ImageField label="Imagen secundaria" value={welcome.accentImage} onChange={(accentImage) => updateWelcome({ accentImage })} />
       </div>
@@ -495,7 +496,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
   return (
     <div className="admin-shell">
       <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
-        <div className="admin-sidebar__brand"><span>Asolea</span><strong>Administrador</strong></div>
+        <div className="admin-sidebar__brand"><img className="admin-brand-logo admin-brand-logo--sidebar" src={content.branding.logo || ASOLEA_ASSETS.logo} alt={content.branding.name || "Asolea"} /><strong>Administrador</strong></div>
         <button className="admin-sidebar__close" type="button" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú"><X /></button>
         <nav>
           <span className="admin-sidebar__label">General</span>

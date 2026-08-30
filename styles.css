@@ -2320,11 +2320,30 @@ body {
 }
 
 .brand-mark {
+  display: inline-flex;
+  align-items: center;
   color: var(--ocean-deep);
   font-family: Didot, "Bodoni 72", Georgia, serif;
   font-size: 31px;
   font-weight: 500;
   letter-spacing: -0.04em;
+}
+
+.brand-logo {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.brand-logo--header {
+  width: 62px;
+  box-shadow: 0 7px 20px rgba(6, 59, 76, 0.12);
+}
+
+.brand-logo--footer {
+  width: 108px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
 }
 
 .brand-subtitle {
@@ -3046,12 +3065,19 @@ body {
   backdrop-filter: blur(12px);
 }
 
+.welcome__stamp img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .welcome__stamp::after {
   position: absolute;
   inset: 8px;
   border: 1px dashed rgba(240, 111, 95, 0.65);
   border-radius: 50%;
-  content: "";
+  content: none;
 }
 
 .welcome__stamp span {

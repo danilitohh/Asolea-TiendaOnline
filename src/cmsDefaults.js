@@ -26,6 +26,7 @@ export const DEFAULT_CMS_CONTENT = {
   updatedAt: null,
   branding: {
     name: "Asolea",
+    logo: ASOLEA_ASSETS.logo,
     subtitle: "Colección resort",
     footerText: "Pedidos por WhatsApp, revisión manual y atención personalizada para cada compra.",
     whatsappNumber: CONFIG.whatsappNumber,

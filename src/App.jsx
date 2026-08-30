@@ -18,6 +18,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import {
+  ASOLEA_ASSETS,
   CONFIG,
   HERO_NOTES,
   formatMoney,
@@ -146,7 +147,7 @@ function SectionHeader({ eyebrow, title, description, right }) {
   );
 }
 
-function WelcomeExperience({ onEnter, content, brandName }) {
+function WelcomeExperience({ onEnter, content, brandName, logo }) {
   const reduceMotion = useReducedMotion();
   const [ready, setReady] = useState(Boolean(reduceMotion));
 
@@ -276,7 +277,7 @@ function WelcomeExperience({ onEnter, content, brandName }) {
             animate={{ opacity: 1, scale: 1, rotate: -12 }}
             transition={instant || { duration: 0.7, delay: 1.55, ease: "backOut" }}
           >
-            <span>{content.stamp}</span>
+            <img src={logo || ASOLEA_ASSETS.logo} alt="" />
           </motion.span>
         </div>
       </div>
@@ -729,12 +730,12 @@ function App() {
 
   return (
     <div className="page-shell">
-      <AnimatePresence>{introOpen && content.welcome.enabled !== false ? <WelcomeExperience onEnter={enterStore} content={content.welcome} brandName={content.branding.name} /> : null}</AnimatePresence>
+      <AnimatePresence>{introOpen && content.welcome.enabled !== false ? <WelcomeExperience onEnter={enterStore} content={content.welcome} brandName={content.branding.name} logo={content.branding.logo} /> : null}</AnimatePresence>
 
       <header className="site-header">
         <div className="site-header__brand">
           <a className="brand-mark" href="#inicio" aria-label="Ir al inicio">
-            {content.branding.name}
+            <img className="brand-logo brand-logo--header" src={content.branding.logo || ASOLEA_ASSETS.logo} alt={content.branding.name} />
           </a>
           <span className="brand-subtitle">{content.branding.subtitle}</span>
         </div>
@@ -1048,7 +1049,7 @@ function App() {
       <footer className="site-footer">
         <div className="shell site-footer__inner">
           <div>
-            <strong className="brand-mark brand-mark--footer">{content.branding.name}</strong>
+            <strong className="brand-mark brand-mark--footer"><img className="brand-logo brand-logo--footer" src={content.branding.logo || ASOLEA_ASSETS.logo} alt={content.branding.name} /></strong>
             <p>{content.branding.footerText}</p>
           </div>
           <div className="site-footer__links">

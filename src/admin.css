@@ -82,6 +82,20 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.admin-brand-logo {
+  display: block;
+  width: 88px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 12px 32px rgba(2, 30, 39, 0.22);
+}
+
+.admin-brand-logo--sidebar {
+  width: 54px;
+  box-shadow: 0 8px 20px rgba(2, 30, 39, 0.25);
+}
+
 .admin-login__brand span,
 .admin-sidebar__brand span {
   font-family: Didot, "Bodoni 72", Georgia, serif;
@@ -185,7 +199,7 @@
     var(--admin-ocean);
 }
 
-.admin-sidebar__brand { display: flex; align-items: baseline; gap: 10px; padding: 25px 24px 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.admin-sidebar__brand { display: flex; align-items: center; gap: 12px; padding: 17px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .admin-sidebar nav { flex: 1; overflow-y: auto; padding: 18px 12px; scrollbar-width: thin; }
 .admin-sidebar__label { display: block; margin: 18px 12px 8px; color: rgba(255, 255, 255, 0.42); font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
 
