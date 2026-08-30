@@ -3587,6 +3587,84 @@ body {
   }
 }
 
+/* Circular new-collection gallery */
+.page-shell .band--collection {
+  overflow: hidden;
+  padding-bottom: 34px;
+}
+
+.collection-gallery__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.7fr);
+  gap: clamp(36px, 7vw, 100px);
+  align-items: end;
+}
+
+.collection-gallery__copy h2 {
+  max-width: 11ch;
+  margin: 10px 0 0;
+  color: #fff;
+  font-family: Didot, "Bodoni 72", Georgia, serif;
+  font-size: clamp(52px, 6vw, 82px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+
+.collection-gallery__description {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 6px;
+}
+
+.collection-gallery__description p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.76);
+  line-height: 1.7;
+}
+
+.collection-gallery__description span {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.collection-gallery__stage {
+  height: clamp(470px, 48vw, 620px);
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .page-shell .band--collection {
+    padding-bottom: 24px;
+  }
+
+  .collection-gallery__intro {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .collection-gallery__copy h2 {
+    max-width: 9ch;
+    font-size: clamp(46px, 14vw, 62px);
+  }
+
+  .collection-gallery__description {
+    gap: 12px;
+  }
+
+  .collection-gallery__description p {
+    font-size: 13px;
+  }
+
+  .collection-gallery__stage {
+    height: 480px;
+    margin-top: 8px;
+  }
+}
+
 @media (max-width: 520px) {
   .hero__actions {
     max-width: none;
@@ -5037,5 +5115,16 @@ body {
   .page-shell .site-header .site-nav a {
     padding: 11px 8px;
     border-bottom-color: rgba(6, 59, 76, 0.08);
+  }
+}
+
+.page-shell .band--collection {
+  overflow: hidden;
+  padding-bottom: 34px;
+}
+
+@media (max-width: 760px) {
+  .page-shell .band--collection {
+    padding-bottom: 24px;
   }
 }

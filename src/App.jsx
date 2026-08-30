@@ -27,6 +27,7 @@ import {
 } from "./data";
 import { normalizeCmsContent } from "./cmsDefaults";
 import { createOrder, loadCmsContent } from "./cmsClient";
+import CircularGallery from "./components/CircularGallery";
 import Ferrofluid from "./components/Ferrofluid";
 import GlassSurface from "./components/GlassSurface";
 import RippleDistortion from "./components/RippleDistortion";
@@ -723,12 +724,27 @@ function App() {
     if (section.type === "collection") {
       return (
         <section className="band band--collection" id={section.id} key={section.id}>
-          <div className="shell collection-layout">
-            <div className="collection-layout__visual"><img className="collection-layout__image" src={section.image} alt={section.title} loading="lazy" /></div>
-            <div className="collection-layout__copy">
-              <span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p>
-              <FadeContent blur duration={650} threshold={0.12}><div className="product-grid product-grid--compact">{sectionProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
+          <div className="shell collection-gallery__intro">
+            <div className="collection-gallery__copy">
+              <span className="eyebrow">{section.eyebrow}</span>
+              <h2>{renderTitle(section.title)}</h2>
             </div>
+            <div className="collection-gallery__description">
+              <p>{section.description}</p>
+              <span>Arrastra para explorar · Selecciona una pieza para verla en detalle</span>
+            </div>
+          </div>
+          <div className="collection-gallery__stage">
+            <CircularGallery
+              items={sectionProducts.map((product) => ({ id: product.id, image: product.images[0], text: product.name }))}
+              bend={2.4}
+              textColor="#fff9f2"
+              borderRadius={0.065}
+              font="600 28px Georgia"
+              scrollSpeed={2.1}
+              scrollEase={0.055}
+              onItemClick={(item) => openProduct(item.id)}
+            />
           </div>
         </section>
       );
