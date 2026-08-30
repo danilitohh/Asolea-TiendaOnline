@@ -924,6 +924,13 @@ button {
   height: 22px;
 }
 
+.whatsapp-fab .icon-slot .whatsapp-icon {
+  width: 25px;
+  height: 25px;
+  fill: currentColor;
+  stroke: none;
+}
+
 .overlay {
   position: fixed;
   inset: 0;
