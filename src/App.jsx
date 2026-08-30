@@ -27,6 +27,7 @@ import {
 } from "./data";
 import { normalizeCmsContent } from "./cmsDefaults";
 import { createOrder, loadCmsContent } from "./cmsClient";
+import CategoryCarousel from "./components/CategoryCarousel";
 import CircularGallery from "./components/CircularGallery";
 import Ferrofluid from "./components/Ferrofluid";
 import GlassSurface from "./components/GlassSurface";
@@ -696,14 +697,13 @@ function App() {
           <div className="shell">
             <SectionHeader eyebrow={section.eyebrow} title={section.title} description={section.description} />
             <FadeContent blur duration={700} threshold={0.1}>
-              <div className="category-grid">
-                {(section.items || []).map((tile, index) => (
-                  <button key={`${tile.filter}-${index}`} className={`category-tile ${tile.wide ? "category-tile--wide" : ""} ${filter === tile.filter ? "is-active" : ""}`} type="button" onClick={() => selectCategory(tile.filter)}>
-                    <img src={tile.image} alt="" aria-hidden="true" loading="lazy" />
-                    <span className="category-tile__overlay"><span className="category-tile__eyebrow">{tile.eyebrow}</span><strong>{tile.title}</strong></span>
-                  </button>
-                ))}
-              </div>
+              <CategoryCarousel
+                items={section.items || []}
+                activeFilter={filter}
+                onSelect={selectCategory}
+                autoplay
+                autoplayDelay={4200}
+              />
             </FadeContent>
           </div>
         </section>
