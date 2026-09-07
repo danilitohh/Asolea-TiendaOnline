@@ -576,3 +576,13 @@
   .admin-order-card__grid, .admin-order-card__actions { grid-template-columns: 1fr; }
   .admin-order-card > header { align-items: flex-start; flex-direction: column; }
 }
+.admin-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 14px; margin-top: 16px; }
+.admin-photo-grid article { min-width: 0; padding: 10px; border: 1px solid #d9d9d0; border-radius: 16px; }
+.admin-photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.admin-photo-grid strong { display: block; margin: 8px 0; }
+.admin-photo-grid article > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-photo-grid button { min-width: 44px; min-height: 44px; border: 1px solid #d9d9d0; border-radius: 8px; background: #fff9f2; color: #063b4c; cursor: pointer; }
+.admin-photo-grid button:disabled { opacity: .4; }
+.admin-install { margin-bottom: 20px; font-size: 13px; line-height: 1.5; }
+.admin-install small { display: block; margin-top: 6px; }
+@media (display-mode: standalone) { .admin-shell { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); } }

@@ -43,6 +43,8 @@ import {
 } from "./cmsClient";
 import { ASOLEA_ASSETS, formatMoney } from "./data";
 import "./admin.css";
+import ProductImages from "./components/ProductImages";
+import AdminInstall from "./components/AdminInstall";
 
 function Field({ label, hint, children, wide = false }) {
   return (
@@ -148,6 +150,7 @@ function LoginScreen({ onLogin, configured, error: initialError }) {
       <div className="admin-login__orb admin-login__orb--coral" aria-hidden="true" />
       <div className="admin-login__orb admin-login__orb--water" aria-hidden="true" />
       <section className="admin-login__panel">
+        <AdminInstall />
         <div className="admin-login__brand">
           <img className="admin-brand-logo" src={ASOLEA_ASSETS.wordmark} alt="Asolea" />
           <strong>Administrador</strong>
@@ -460,8 +463,7 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
           <TextField label="Descripción" value={product.description} onChange={(description) => patch({ description })} multiline rows={5} wide />
           <TextField label="Colores" value={(product.colors || []).join(", ")} onChange={(value) => patch({ colors: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separados por comas." />
           <TextField label="Tallas" value={(product.sizes || []).join(", ")} onChange={(value) => patch({ sizes: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separadas por comas." />
-          <ImageField label="Imagen principal" value={product.images?.[0] || ""} onChange={(image) => patch({ images: [image, ...(product.images || []).slice(1)].filter(Boolean) })} />
-          <TextField label="Imágenes adicionales" value={(product.images || []).slice(1).join("\n")} onChange={(value) => patch({ images: [product.images?.[0], ...value.split("\n").map((item) => item.trim())].filter(Boolean) })} multiline rows={5} hint="Una URL por línea para la galería del producto." wide />
+          <ProductImages key={product.id} images={product.images || []} onChange={(images) => patch({ images })} />
         </div>
       </EditorCard>
     </div>
@@ -708,6 +710,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
         </header>
 
         <div className="admin-workspace">
+          <AdminInstall />
           {notice ? <div className={`admin-notice ${notice.includes("correctamente") ? "is-success" : "is-error"}`}>{notice}<button type="button" onClick={() => setNotice("")}><X /></button></div> : null}
 
           {active === "overview" ? (
