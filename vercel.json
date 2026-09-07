@@ -3,6 +3,10 @@
   "installCommand": "npm install --legacy-peer-deps",
   "buildCommand": "npm run build",
   "rewrites": [
+    { "source": "/admin/manifest.webmanifest", "destination": "/admin/manifest.webmanifest" },
+    { "source": "/admin/sw.js", "destination": "/admin/sw.js" },
+    { "source": "/admin/icon-192.png", "destination": "/admin/icon-192.png" },
+    { "source": "/admin/icon-512.png", "destination": "/admin/icon-512.png" },
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/admin/:path*", "destination": "/index.html" }
   ],
