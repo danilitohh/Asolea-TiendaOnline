@@ -4,10 +4,12 @@ import { AnimatedContent, FadeContent } from "@appletosolutions/reactbits";
 import {
   ArrowRight,
   CheckCircle2,
+  Clock,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
   Menu,
+  MessageCircle,
   Minus,
   Plus,
   Send,
@@ -126,6 +128,12 @@ function availabilityLabel(product) {
   if (product.status === "soon") return "Próximamente";
   if (isSoldOut(product)) return "Agotado · Disponible por encargo";
   return product.availability || "En stock";
+}
+
+function AvailabilityIcon({ product }) {
+  if (product.status === "soon") return <Clock aria-hidden="true" />;
+  if (isSoldOut(product)) return <MessageCircle aria-hidden="true" />;
+  return <CheckCircle2 aria-hidden="true" />;
 }
 
 function scrollToSection(id) {
@@ -846,7 +854,7 @@ function App() {
         <section className={`band ${section.tone === "sand" ? "band--sand" : "band--ivory"}`} id={section.id} key={section.id}>
           <div className="shell">
             <SectionHeader eyebrow={section.eyebrow} title={section.title} description={section.description} />
-            <FadeContent blur duration={700} threshold={0.08}><div className="product-grid">{sectionProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
+            <FadeContent blur duration={700} threshold={0.08}><div className={`product-grid ${sectionProducts.length === 1 ? "product-grid--single" : sectionProducts.length === 2 ? "product-grid--two" : ""}`}>{sectionProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
           </div>
         </section>
       );
@@ -891,7 +899,7 @@ function App() {
               description={section.description}
               right={<div className="segmented-control" role="group" aria-label="Filtrar productos">{filters.map((item) => <button key={item} className={`segmented-control__item ${filter === item ? "is-active" : ""}`} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>}
             />
-            <FadeContent blur duration={700} threshold={0.08}><div className="product-grid product-grid--shop" aria-live="polite">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
+            <FadeContent blur duration={700} threshold={0.08}><div className={`product-grid product-grid--shop ${filteredProducts.length === 1 ? "product-grid--single" : filteredProducts.length === 2 ? "product-grid--two" : ""}`} aria-live="polite">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
           </div>
         </section>
       );
@@ -1533,6 +1541,7 @@ function App() {
                     <span
                       className={`modal__stock ${selectedProduct.status === "soon" ? "is-soon" : isSoldOut(selectedProduct) ? "is-soldout" : ""}`}
                     >
+                      <span className="status__icon" aria-hidden="true"><AvailabilityIcon product={selectedProduct} /></span>
                       {availabilityLabel(selectedProduct)}
                     </span>
 
@@ -1777,6 +1786,7 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
           <div>
             <strong className="price">{formatMoney(product.price)}</strong>
             <span className={`status ${product.status === "soon" ? "is-soon" : isSoldOut(product) ? "is-soldout" : "is-available"}`}>
+              <span className="status__icon" aria-hidden="true"><AvailabilityIcon product={product} /></span>
               {availabilityLabel(product)}
             </span>
           </div>

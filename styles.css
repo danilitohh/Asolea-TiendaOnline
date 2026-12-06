@@ -781,11 +781,7 @@ button {
 }
 
 .status::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--gold);
+  display: none;
 }
 
 .status.is-available::before {
@@ -1444,11 +1440,7 @@ button {
 }
 
 .modal__stock::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #4d8b63;
+  display: none;
 }
 
 .modal__stock.is-soon::before {
@@ -5553,5 +5545,88 @@ body {
   .whatsapp-fab:hover {
     transform: none;
     background: var(--ocean-deep);
+  }
+}
+
+/* Availability uses a real icon instead of a floating dot. */
+.status__icon {
+  display: inline-grid;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  place-items: center;
+}
+
+.status__icon svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.2;
+}
+
+.page-shell .status,
+.modal__stock {
+  gap: 6px;
+  font-weight: 650;
+}
+
+.page-shell .status.is-available,
+.modal__stock:not(.is-soon):not(.is-soldout) {
+  color: #176b5d;
+}
+
+.page-shell .status.is-soon,
+.modal__stock.is-soon {
+  color: #76591c;
+}
+
+.page-shell .status.is-soldout,
+.modal__stock.is-soldout {
+  color: #9b3d35;
+}
+
+/* Sparse catalog states deserve a deliberate composition instead of a narrow card in an empty grid. */
+.page-shell .product-grid--single {
+  grid-template-columns: minmax(300px, 380px);
+  justify-content: center;
+}
+
+.page-shell .product-grid--two {
+  grid-template-columns: repeat(2, minmax(260px, 360px));
+  justify-content: center;
+}
+
+/* Align the navigation surface with the product-card language without the oversized capsule shape. */
+.page-shell .site-header,
+.page-shell .site-header__surface {
+  border-radius: 24px;
+}
+
+.page-shell .site-header {
+  z-index: 50;
+  isolation: isolate;
+}
+
+.page-shell .site-header__surface {
+  position: relative;
+  z-index: 1;
+  background: #fff9f2;
+  box-shadow: 0 12px 30px rgba(6, 59, 76, 0.12);
+  backdrop-filter: none;
+}
+
+@media (max-width: 760px) {
+  .page-shell .product-grid--single {
+    width: min(100%, 380px);
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: auto;
+  }
+
+  .page-shell .product-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-shell .site-header,
+  .page-shell .site-header__surface {
+    border-radius: 20px;
   }
 }
