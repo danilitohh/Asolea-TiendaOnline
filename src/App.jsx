@@ -1735,9 +1735,11 @@ function App() {
         ) : null}
       </AnimatePresence>
 
-      <div className={`toast ${toast ? "is-visible" : ""}`} role="status" aria-live="polite" aria-atomic="true">
-        {toast}
-      </div>
+      {toast ? (
+        <div className="toast is-visible" role="status" aria-live="polite" aria-atomic="true">
+          {toast}
+        </div>
+      ) : null}
     </div>
   );
 }
