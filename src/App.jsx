@@ -54,8 +54,12 @@ const INITIAL_PRODUCT_MODAL = {
   imageIndex: 0,
   size: null,
   color: null,
-  zoom: 1.35,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
 };
+
+const PRODUCT_IMAGE_ZOOM = 1.85;
 
 function WhatsAppIcon() {
   return (
@@ -300,6 +304,9 @@ function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(true);
   const [instagramIndex, setInstagramIndex] = useState(0);
+  const [imageDragging, setImageDragging] = useState(false);
+  const imageDragRef = useRef(null);
+  const suppressImageClickRef = useRef(false);
   const introDismissedRef = useRef(false);
 
   const productsById = useMemo(() => new Map(content.products.map((product) => [product.id, product])), [content.products]);
@@ -456,12 +463,80 @@ function App() {
       imageIndex: 0,
       size: product.sizes[0] || null,
       color: product.colors[0] || null,
-      zoom: 1.35,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
     });
   }
 
   function closeProduct() {
+    imageDragRef.current = null;
+    setImageDragging(false);
     setProductModal(INITIAL_PRODUCT_MODAL);
+  }
+
+  function toggleProductImageZoom() {
+    setProductModal((current) => ({
+      ...current,
+      zoom: current.zoom > 1.02 ? 1 : PRODUCT_IMAGE_ZOOM,
+      panX: 0,
+      panY: 0,
+    }));
+  }
+
+  function handleProductImagePointerDown(event) {
+    if (productModal.zoom <= 1.02 || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    imageDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: productModal.panX || 0,
+      originY: productModal.panY || 0,
+      maxX: Math.max(0, (rect.width * (productModal.zoom - 1)) / 2),
+      maxY: Math.max(0, (rect.height * (productModal.zoom - 1)) / 2),
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setImageDragging(true);
+  }
+
+  function handleProductImagePointerMove(event) {
+    const drag = imageDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    setProductModal((current) => ({
+      ...current,
+      panX: clamp(drag.originX + deltaX, -drag.maxX, drag.maxX),
+      panY: clamp(drag.originY + deltaY, -drag.maxY, drag.maxY),
+    }));
+  }
+
+  function handleProductImagePointerUp(event) {
+    const drag = imageDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) suppressImageClickRef.current = true;
+    imageDragRef.current = null;
+    setImageDragging(false);
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  }
+
+  function handleProductImageClick() {
+    if (suppressImageClickRef.current) {
+      suppressImageClickRef.current = false;
+      return;
+    }
+    toggleProductImageZoom();
+  }
+
+  function handleProductImageKeyDown(event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleProductImageZoom();
   }
 
   function addToCart(product, options = {}) {
@@ -731,7 +806,7 @@ function App() {
               bend={2.4}
               textColor="#fff9f2"
               borderRadius={0.065}
-              font="600 28px Georgia"
+              font="600 28px Fraunces"
               scrollSpeed={2.1}
               scrollEase={0.055}
               onItemClick={(item) => openProduct(item.id)}
@@ -1324,30 +1399,43 @@ function App() {
                 <div className="modal__grid">
                   <div className="modal__media">
                     <div
-                      className={`modal__media-main ${productModal.zoom > 1.02 ? "is-zooming" : ""}`}
-                      style={{ cursor: "zoom-in" }}
+                      className={`modal__media-main ${productModal.zoom > 1.02 ? "is-zooming" : ""} ${imageDragging ? "is-dragging" : ""}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={productModal.zoom > 1.02 ? "Arrastrar para mover la foto. Haz clic para salir del zoom." : "Hacer zoom en la foto"}
+                      onClick={handleProductImageClick}
+                      onKeyDown={handleProductImageKeyDown}
+                      onPointerDown={handleProductImagePointerDown}
+                      onPointerMove={handleProductImagePointerMove}
+                      onPointerUp={handleProductImagePointerUp}
+                      onPointerCancel={handleProductImagePointerUp}
                     >
                       <img
                         src={selectedProduct.images[productModal.imageIndex] || selectedProduct.images[0]}
                         alt={selectedProduct.name}
-                        style={{ transform: `scale(${productModal.zoom})` }}
+                        draggable="false"
+                        style={{ transform: `translate3d(${productModal.panX || 0}px, ${productModal.panY || 0}px, 0) scale(${productModal.zoom})` }}
                       />
                       <span className="modal__zoom-hint">
                         <span className="icon-slot" aria-hidden="true">
                           <ZoomIn />
                         </span>
-                        Zoom
+                        {productModal.zoom > 1.02 ? "Arrastra para mover" : "Clic para ampliar"}
+                      </span>
+                      <span className="modal__media-counter" aria-live="polite">
+                        {productModal.imageIndex + 1} / {selectedProduct.images.length}
                       </span>
                     </div>
 
-                    <div className="modal__thumbs">
+                    <div className="modal__thumbs" aria-label="Fotos del producto">
                       {selectedProduct.images.map((image, index) => (
                         <button
                           key={image}
                           className={`modal__thumb ${productModal.imageIndex === index ? "is-active" : ""}`}
                           type="button"
-                          onClick={() => setProductModal((current) => ({ ...current, imageIndex: index }))}
+                          onClick={() => setProductModal((current) => ({ ...current, imageIndex: index, zoom: 1, panX: 0, panY: 0 }))}
                           aria-label={`Ver foto ${index + 1} de ${selectedProduct.name}`}
+                          aria-current={productModal.imageIndex === index ? "true" : undefined}
                         >
                           <img src={image} alt="" aria-hidden="true" loading="lazy" />
                         </button>
@@ -1406,28 +1494,6 @@ function App() {
                           </button>
                         ))}
                       </div>
-                    </div>
-
-                    <div className="zoom-control">
-                      <div className="zoom-control__header">
-                        <span className="modal__section-label" style={{ marginBottom: 0 }}>
-                          Zoom
-                        </span>
-                        <strong>{Math.round(productModal.zoom * 100)}%</strong>
-                      </div>
-                      <input
-                        type="range"
-                        min="1"
-                        max="2.2"
-                        step="0.05"
-                        value={productModal.zoom}
-                        onChange={(event) =>
-                          setProductModal((current) => ({
-                            ...current,
-                            zoom: Number(event.target.value),
-                          }))
-                        }
-                      />
                     </div>
 
                     <div className="modal__footer-actions">

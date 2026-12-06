@@ -200,11 +200,17 @@ class GalleryEngine {
     this.items = options.items;
     this.bend = options.bend;
     this.scrollSpeed = options.scrollSpeed;
+    this.autoplay = options.autoplay;
+    this.autoplayDelay = options.autoplayDelay;
+    this.autoplayResumeDelay = options.autoplayResumeDelay;
     this.onActiveChange = options.onActiveChange;
     this.onSelect = options.onSelect;
     this.scroll = { ease: options.scrollEase, current: 0, target: 0, last: 0 };
     this.activeIndex = -1;
     this.dragDistance = 0;
+    this.autoplayTimer = null;
+    this.autoplayResumeTimer = null;
+    this.autoplayPaused = false;
 
     this.renderer = new Renderer({ alpha: true, antialias: true, dpr: Math.min(window.devicePixelRatio || 1, 1.25) });
     this.gl = this.renderer.gl;
@@ -243,6 +249,7 @@ class GalleryEngine {
 
     this.bindEvents();
     this.update();
+    this.startAutoplay();
   }
 
   onResize = () => {
@@ -256,12 +263,15 @@ class GalleryEngine {
   };
 
   onWheel = (event) => {
+    this.pauseAutoplay();
     const delta = event.deltaX || event.deltaY;
     this.scroll.target += Math.sign(delta) * this.scrollSpeed * 0.45;
     this.scheduleSnap();
+    this.resumeAutoplaySoon();
   };
 
   onPointerDown = (event) => {
+    this.pauseAutoplay();
     this.isDown = true;
     this.startX = event.clientX;
     this.dragStart = this.scroll.current;
@@ -280,19 +290,76 @@ class GalleryEngine {
     this.isDown = false;
     if (Math.abs(this.dragDistance) < 6) this.selectActive();
     this.snap();
+    this.resumeAutoplaySoon();
   };
 
   onKeyDown = (event) => {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      this.pauseAutoplay();
       event.preventDefault();
       this.scroll.target += (event.key === "ArrowRight" ? 1 : -1) * this.scrollSpeed * 2.4;
       this.scheduleSnap();
+      this.resumeAutoplaySoon();
     }
     if (event.key === "Enter" || event.key === " ") {
+      this.pauseAutoplay();
       event.preventDefault();
       this.selectActive();
+      this.resumeAutoplaySoon();
     }
   };
+
+  onPointerEnter = (event) => {
+    if (event.pointerType !== "touch") this.pauseAutoplay();
+  };
+
+  onPointerLeave = (event) => {
+    if (event.pointerType !== "touch") this.resumeAutoplaySoon();
+  };
+
+  onMouseEnter = () => {
+    this.pauseAutoplay();
+  };
+
+  onMouseLeave = () => {
+    this.resumeAutoplaySoon();
+  };
+
+  onFocusIn = () => {
+    this.pauseAutoplay();
+  };
+
+  onFocusOut = (event) => {
+    if (!event.relatedTarget || !this.container.contains(event.relatedTarget)) this.resumeAutoplaySoon();
+  };
+
+  startAutoplay() {
+    if (!this.autoplay || this.autoplayPaused || this.autoplayTimer) return;
+    this.autoplayTimer = window.setTimeout(() => {
+      this.autoplayTimer = null;
+      const width = this.medias?.[0]?.width;
+      if (width) this.scroll.target += width;
+      this.startAutoplay();
+    }, this.autoplayDelay);
+  }
+
+  pauseAutoplay() {
+    this.autoplayPaused = true;
+    window.clearTimeout(this.autoplayTimer);
+    this.autoplayTimer = null;
+    window.clearTimeout(this.autoplayResumeTimer);
+    this.autoplayResumeTimer = null;
+  }
+
+  resumeAutoplaySoon() {
+    if (!this.autoplay) return;
+    window.clearTimeout(this.autoplayResumeTimer);
+    this.autoplayResumeTimer = window.setTimeout(() => {
+      this.autoplayResumeTimer = null;
+      this.autoplayPaused = false;
+      this.startAutoplay();
+    }, this.autoplayResumeDelay);
+  }
 
   scheduleSnap() {
     window.clearTimeout(this.snapTimer);
@@ -336,18 +403,32 @@ class GalleryEngine {
     this.container.addEventListener("pointermove", this.onPointerMove);
     this.container.addEventListener("pointerup", this.onPointerUp);
     this.container.addEventListener("pointercancel", this.onPointerUp);
+    this.container.addEventListener("pointerenter", this.onPointerEnter);
+    this.container.addEventListener("pointerleave", this.onPointerLeave);
+    this.container.addEventListener("mouseenter", this.onMouseEnter);
+    this.container.addEventListener("mouseleave", this.onMouseLeave);
+    this.container.addEventListener("focusin", this.onFocusIn);
+    this.container.addEventListener("focusout", this.onFocusOut);
     this.container.addEventListener("keydown", this.onKeyDown);
   }
 
   destroy() {
     window.cancelAnimationFrame(this.frame);
     window.clearTimeout(this.snapTimer);
+    window.clearTimeout(this.autoplayTimer);
+    window.clearTimeout(this.autoplayResumeTimer);
     this.resizeObserver.disconnect();
     this.container.removeEventListener("wheel", this.onWheel);
     this.container.removeEventListener("pointerdown", this.onPointerDown);
     this.container.removeEventListener("pointermove", this.onPointerMove);
     this.container.removeEventListener("pointerup", this.onPointerUp);
     this.container.removeEventListener("pointercancel", this.onPointerUp);
+    this.container.removeEventListener("pointerenter", this.onPointerEnter);
+    this.container.removeEventListener("pointerleave", this.onPointerLeave);
+    this.container.removeEventListener("mouseenter", this.onMouseEnter);
+    this.container.removeEventListener("mouseleave", this.onMouseLeave);
+    this.container.removeEventListener("focusin", this.onFocusIn);
+    this.container.removeEventListener("focusout", this.onFocusOut);
     this.container.removeEventListener("keydown", this.onKeyDown);
     if (this.canvas.parentNode === this.container) this.container.removeChild(this.canvas);
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -359,9 +440,12 @@ export default function CircularGallery({
   bend = 2.5,
   textColor = "#ffffff",
   borderRadius = 0.06,
-  font = "600 28px Georgia",
+  font = "600 28px Fraunces",
   scrollSpeed = 2,
   scrollEase = 0.055,
+  autoplay = true,
+  autoplayDelay = 3600,
+  autoplayResumeDelay = 5000,
   onItemClick,
 }) {
   const containerRef = useRef(null);
@@ -388,6 +472,9 @@ export default function CircularGallery({
         font,
         scrollSpeed,
         scrollEase,
+        autoplay,
+        autoplayDelay,
+        autoplayResumeDelay,
         onActiveChange: setActiveIndex,
         onSelect: (index) => clickRef.current?.(items[index]),
       });
@@ -395,7 +482,7 @@ export default function CircularGallery({
       setFallback(true);
     }
     return () => engine?.destroy();
-  }, [itemsKey, bend, textColor, borderRadius, font, scrollSpeed, scrollEase]);
+  }, [itemsKey, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, autoplay, autoplayDelay, autoplayResumeDelay]);
 
   if (!items.length) return null;
 

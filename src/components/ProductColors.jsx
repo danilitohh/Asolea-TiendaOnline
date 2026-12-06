@@ -1,11 +1,11 @@
 import { useId, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import { COLOR_SWATCHES, colorKey, getColorHex } from "../productColors";
 
 export default function ProductColors({ value = [], onChange }) {
   const hintId = useId();
   const [customColor, setCustomColor] = useState("#3975c6");
-  const [extraColors, setExtraColors] = useState(value);
+  const [extraColors, setExtraColors] = useState(() => value.filter((color) => !isPresetColor(color)));
   const options = [...new Map(
     [...Object.keys(COLOR_SWATCHES), ...extraColors, ...value].map((color) => [colorKey(color), color]),
   ).values()];
@@ -22,28 +22,47 @@ export default function ProductColors({ value = [], onChange }) {
     onChange([...value, customColor]);
   }
 
+  function removeCustomColor(color) {
+    setExtraColors((current) => current.filter((item) => colorKey(item) !== colorKey(color)));
+    onChange(value.filter((item) => colorKey(item) !== colorKey(color)));
+  }
+
   const customSelected = value.some((color) => getColorHex(color) === customColor);
 
   return (
     <fieldset className="admin-color-picker admin-field--wide" aria-describedby={hintId}>
       <legend className="admin-field__label">Colores</legend>
-      <p id={hintId} className="admin-color-picker__hint">Selecciona los colores disponibles. Pulsa de nuevo para quitar uno.</p>
+      <p id={hintId} className="admin-color-picker__hint">Selecciona los colores disponibles. Pulsa de nuevo para quitar uno; usa la papelera para eliminar un color personalizado.</p>
       <div className="admin-color-picker__options">
         {options.map((color) => {
           const selected = value.some((item) => colorKey(item) === colorKey(color));
+          const custom = !isPresetColor(color);
           return (
-            <label className="admin-color-option" key={colorKey(color)}>
-              <input
-                type="checkbox"
-                checked={selected}
-                onChange={(event) => toggleColor(color, event.target.checked)}
-              />
-              <span className="admin-color-option__content">
-                <span className="admin-color-option__swatch" style={{ backgroundColor: getColorHex(color) }} aria-hidden="true" />
-                <span className="admin-color-option__name">{color}</span>
-                <Check className="admin-color-option__check" aria-hidden="true" />
-              </span>
-            </label>
+            <div className={`admin-color-option ${custom ? "is-custom" : ""}`} key={colorKey(color)}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selected}
+                  onChange={(event) => toggleColor(color, event.target.checked)}
+                />
+                <span className="admin-color-option__content">
+                  <span className="admin-color-option__swatch" style={{ backgroundColor: getColorHex(color) }} aria-hidden="true" />
+                  <span className="admin-color-option__name">{color}</span>
+                  <Check className="admin-color-option__check" aria-hidden="true" />
+                </span>
+              </label>
+              {custom ? (
+                <button
+                  className="admin-color-option__remove"
+                  type="button"
+                  onClick={() => removeCustomColor(color)}
+                  aria-label={`Eliminar color personalizado ${color}`}
+                  title="Eliminar color personalizado"
+                >
+                  <Trash2 aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
           );
         })}
       </div>
@@ -64,4 +83,8 @@ export default function ProductColors({ value = [], onChange }) {
       </p>
     </fieldset>
   );
+}
+
+function isPresetColor(color) {
+  return Object.keys(COLOR_SWATCHES).some((preset) => colorKey(preset) === colorKey(color));
 }

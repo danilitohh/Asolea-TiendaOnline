@@ -455,7 +455,6 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
         <div className="admin-editor__toolbar"><Toggle checked={Boolean(product.featured)} onChange={(featured) => patch({ featured })} label={product.featured ? "Destacado" : "Sin destacar"} /><span className={`admin-stock-pill ${product.status === "soon" ? "is-soon" : stock === 0 ? "is-soldout" : "is-available"}`}>{product.status === "soon" ? "Próximamente" : stock === 0 ? "Agotado · Por encargo" : `${stock} unidades`}</span><button className="admin-button admin-button--danger admin-button--small" type="button" onClick={() => onDelete(product.id)}><Trash2 /> Eliminar producto</button></div>
         <div className="admin-form-grid">
           <TextField label="Nombre" value={product.name} onChange={(name) => patch({ name })} />
-          <TextField label="Identificador" value={product.id} onChange={(id) => patch({ id: id.replace(/[^a-zA-Z0-9-_]/g, "-") })} />
           <TextField label="Categoría" value={product.category} onChange={(category) => patch({ category })} />
           <TextField label="Precio COP" type="number" value={product.price ?? ""} onChange={(price) => patch({ price: price === "" ? null : Number(price) })} />
           <Field label="Estado de publicación"><select value={product.status === "soon" ? "soon" : "sale"} onChange={(event) => event.target.value === "soon" ? patch({ status: "soon", availability: "Próximamente" }) : updateStock(stock)}><option value="sale">En venta</option><option value="soon">Próximamente</option></select></Field>

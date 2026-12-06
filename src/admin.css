@@ -337,8 +337,9 @@
 .admin-color-picker__status { margin: var(--color-picker-gap) 0; color: var(--admin-ink); font-size: 12px; line-height: 1.5; }
 .admin-color-picker__status { margin-bottom: 0; }
 .admin-color-picker__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: var(--color-picker-gap); }
-.admin-color-option { position: relative; min-width: 0; cursor: pointer; }
-.admin-color-option > input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.admin-color-option { position: relative; display: flex; min-width: 0; gap: 4px; }
+.admin-color-option > label { display: block; min-width: 0; flex: 1; cursor: pointer; }
+.admin-color-option > label > input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .admin-color-option__content {
   display: flex;
   align-items: center;
@@ -355,12 +356,15 @@
 .admin-color-option__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4; }
 .admin-color-option__check { flex: 0 0 16px; width: 16px; height: 16px; visibility: hidden; color: var(--admin-ocean); }
 .admin-color-option:hover .admin-color-option__content { border-color: var(--admin-ocean-2); }
-.admin-color-option > input:checked + .admin-color-option__content { border-color: var(--admin-ocean); background: #eaf4f3; }
-.admin-color-option > input:checked + .admin-color-option__content .admin-color-option__check { visibility: visible; }
-.admin-color-option > input:focus-visible + .admin-color-option__content,
+.admin-color-option > label > input:checked + .admin-color-option__content { border-color: var(--admin-ocean); background: #eaf4f3; }
+.admin-color-option > label > input:checked + .admin-color-option__content .admin-color-option__check { visibility: visible; }
+.admin-color-option > label > input:focus-visible + .admin-color-option__content,
 .admin-color-picker summary:focus-visible,
 .admin-color-picker input[type="color"]:focus-visible,
 .admin-color-picker button:focus-visible { outline: 2px solid var(--admin-ocean); outline-offset: 3px; }
+.admin-color-option__remove { display: grid; flex: 0 0 38px; min-height: var(--color-picker-target); place-items: center; border: 1px solid rgba(194, 54, 54, 0.18); border-radius: var(--color-picker-radius); color: #b73b3b; background: #fff4f1; cursor: pointer; }
+.admin-color-option__remove:hover { color: #fff; border-color: #b73b3b; background: #b73b3b; }
+.admin-color-option__remove svg { width: 15px; height: 15px; }
 .admin-color-picker__custom { margin-top: var(--color-picker-gap); }
 .admin-color-picker summary { width: fit-content; min-height: var(--color-picker-target); padding: 12px 0; color: var(--admin-ocean); cursor: pointer; font-size: 12px; font-weight: 700; }
 .admin-color-picker__custom-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--color-picker-gap); }

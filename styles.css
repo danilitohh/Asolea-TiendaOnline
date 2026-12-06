@@ -30,7 +30,7 @@ section[id] {
 body {
   margin: 0;
   color: var(--chocolate);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "DM Sans", Arial, Helvetica, sans-serif;
   background:
     linear-gradient(180deg, #f8f5ef 0%, #f2e6d4 48%, #f8e7de 100%);
 }
@@ -1210,18 +1210,31 @@ button {
   border-radius: 12px;
   background: rgba(75, 58, 50, 0.04);
   border: 1px solid rgba(75, 58, 50, 0.08);
+  cursor: zoom-in;
+  touch-action: manipulation;
 }
 
 .modal__media-main img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1);
-  transition: transform 220ms ease;
+  transform-origin: center;
+  transition: transform 180ms ease;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.modal__media-main.is-zooming img {
-  transform: scale(1.6);
+.modal__media-main.is-zooming {
+  cursor: grab;
+  touch-action: none;
+}
+
+.modal__media-main.is-dragging {
+  cursor: grabbing;
+}
+
+.modal__media-main.is-dragging img {
+  transition: none;
 }
 
 .modal__zoom-hint {
@@ -1233,25 +1246,48 @@ button {
   background: rgba(75, 58, 50, 0.78);
   color: #fff;
   font-size: 12px;
+  pointer-events: none;
+}
+
+.modal__media-counter {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  min-width: 42px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(75, 58, 50, 0.78);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
 }
 
 .modal__thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: 10px;
   margin-top: 12px;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: rgba(75, 58, 50, 0.35) transparent;
+  scrollbar-width: thin;
 }
 
 .modal__thumb {
   display: block;
+  flex: 0 0 clamp(72px, 8vw, 108px);
   overflow: hidden;
-  aspect-ratio: 1 / 1;
-  width: 100%;
+  width: clamp(72px, 8vw, 108px);
+  height: clamp(82px, 10vw, 118px);
   padding: 0;
   border: 1px solid rgba(75, 58, 50, 0.08);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.52);
   appearance: none;
+  cursor: pointer;
+  scroll-snap-align: start;
 }
 
 .modal__thumb img {
@@ -1347,29 +1383,6 @@ button {
 
 .modal__stock.is-soon::before {
   background: var(--coral);
-}
-
-.zoom-control {
-  display: grid;
-  gap: 8px;
-}
-
-.zoom-control__header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  font-size: 14px;
-  color: rgba(75, 58, 50, 0.82);
-}
-
-.zoom-control input[type="range"] {
-  width: 100%;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  accent-color: var(--gold);
 }
 
 .checkout-summary {
@@ -1754,10 +1767,6 @@ button {
 
   .modal__content h2 {
     font-size: 30px;
-  }
-
-  .modal__thumbs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .whatsapp-fab {
@@ -2436,11 +2445,13 @@ select {
   --shadow: 0 24px 70px rgba(6, 59, 76, 0.18);
   --shadow-soft: 0 14px 38px rgba(6, 59, 76, 0.1);
   --radius: 24px;
+  --font-body: "DM Sans", Arial, Helvetica, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
 }
 
 body {
   color: var(--ocean-deep);
-  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   background:
     radial-gradient(circle at 88% 8%, rgba(240, 111, 95, 0.12), transparent 28rem),
     var(--foam);
@@ -3810,7 +3821,7 @@ body {
 .page-shell .chip,
 .page-shell .status,
 .page-shell .price {
-  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
 }
 
 .page-shell .button {
@@ -5188,4 +5199,27 @@ body {
   .page-shell .welcome__visual {
     min-height: 100svh;
   }
+}
+
+/* Asolea type pairing: warm editorial display with a clear sans-serif body. */
+.page-shell :is(
+  h1,
+  h2,
+  h3,
+  h4,
+  .brand-mark,
+  .welcome__brand,
+  .price,
+  .modal__price,
+  .product-card__title,
+  .drawer__title,
+  .checkout-intro h2,
+  .checkout-step__heading h3,
+  .size-guide-layout__copy h2,
+  .collection-layout__copy h2,
+  .collection-gallery__copy h2,
+  .about-layout__copy h2,
+  .circular-gallery--fallback span
+) {
+  font-family: var(--font-display) !important;
 }
