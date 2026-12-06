@@ -205,7 +205,7 @@ function StepIndicator({ step, label, status, disabled, onClick }) {
         initial={false}
         variants={{
           inactive: { scale: 1, backgroundColor: "#dce8e8", color: "#56747c" },
-          active: { scale: 1.06, backgroundColor: "#f06f5f", color: "#ffffff" },
+          active: { scale: 1.06, backgroundColor: "#b7483f", color: "#ffffff" },
           complete: { scale: 1, backgroundColor: "#0a586d", color: "#ffffff" },
         }}
         transition={{ duration: 0.25 }}

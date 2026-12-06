@@ -21,6 +21,22 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.page-shell::-webkit-scrollbar,
+.modal::-webkit-scrollbar,
+.modal__panel::-webkit-scrollbar,
+.cart-drawer::-webkit-scrollbar,
+.modal__thumbs::-webkit-scrollbar,
+.admin-sidebar nav::-webkit-scrollbar,
+.admin-product-list::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 section[id] {
@@ -37,6 +53,17 @@ body {
 
 body.menu-open {
   overflow: hidden;
+}
+
+body,
+.page-shell,
+.modal,
+.modal__panel,
+.cart-drawer,
+.modal__thumbs,
+.admin-sidebar nav,
+.admin-product-list {
+  scrollbar-width: none;
 }
 
 img {
@@ -5309,4 +5336,222 @@ body {
   .circular-gallery--fallback span
 ) {
   font-family: var(--font-display) !important;
+}
+
+/* Compact commerce overlays: keep the product and payment actions close to the content. */
+.modal--product .modal__panel,
+.modal--checkout .modal__panel {
+  max-height: min(820px, calc(100svh - 24px));
+}
+
+.modal--product .modal__content {
+  padding: clamp(18px, 2.2vw, 28px);
+}
+
+.modal--product .modal__grid {
+  gap: clamp(18px, 2.4vw, 30px);
+  align-items: start;
+}
+
+.modal--product .modal__media-main {
+  max-height: min(62svh, 560px);
+}
+
+.modal--product .modal__info {
+  gap: 12px;
+}
+
+.modal--product .modal__description {
+  line-height: 1.55;
+}
+
+.modal--product .modal__footer-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 2px;
+  padding-top: 12px;
+  background: linear-gradient(180deg, rgba(255, 249, 242, 0), rgba(255, 249, 242, 0.98) 24%);
+}
+
+.modal--product .modal__footer-actions .button {
+  min-height: 46px;
+}
+
+.modal--checkout .modal__content--checkout {
+  padding: clamp(18px, 2.4vw, 30px);
+}
+
+.modal--checkout .payment-step__qr {
+  max-height: min(380px, 42svh);
+}
+
+.modal--checkout .payment-step__details {
+  padding: 20px;
+}
+
+.modal--checkout .checkout-stepper__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0;
+  padding-top: 12px;
+  background: linear-gradient(180deg, rgba(255, 249, 242, 0), rgba(255, 249, 242, 0.98) 24%);
+}
+
+.modal--checkout .checkout-stepper__next {
+  border-color: var(--coral-action);
+  background: var(--coral-action);
+}
+
+.modal--checkout .checkout-stepper__next:hover {
+  background: var(--coral-deep);
+}
+
+.whatsapp-fab {
+  width: auto;
+  min-width: 48px;
+  height: 48px;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: var(--ocean-deep);
+  box-shadow: 0 12px 28px rgba(6, 59, 76, 0.24);
+}
+
+.whatsapp-fab__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.whatsapp-fab:hover {
+  background: var(--coral-action);
+}
+
+@media (max-width: 760px) {
+  .modal--product .modal__panel,
+  .modal--checkout .modal__panel {
+    max-height: calc(100svh - 16px);
+  }
+
+  .modal--product .modal__content {
+    padding: 14px;
+  }
+
+  .modal--product .modal__grid {
+    gap: 12px;
+  }
+
+  .modal--product .modal__media-main {
+    height: min(38svh, 300px);
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  .modal--product .modal__thumbs {
+    gap: 8px;
+    margin-top: 8px;
+    padding: 1px 1px 4px;
+  }
+
+  .modal--product .modal__thumb {
+    flex-basis: 64px;
+    width: 64px;
+    height: 72px;
+    border-radius: 12px;
+  }
+
+  .modal--product .modal__info {
+    gap: 10px;
+  }
+
+  .modal--product .modal__content h2 {
+    font-size: clamp(28px, 8vw, 34px);
+  }
+
+  .modal--product .modal__description {
+    font-size: 13px;
+  }
+
+  .modal--product .modal__footer-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin: 0 -14px -14px;
+    padding: 12px 14px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(6, 59, 76, 0.08);
+  }
+
+  .modal--product .modal__footer-actions .button {
+    min-width: 0;
+    padding-inline: 14px;
+  }
+
+  .modal--checkout .modal__content--checkout {
+    padding: 16px 14px 14px;
+  }
+
+  .modal--checkout .payment-step__qr {
+    max-height: 250px;
+  }
+
+  .modal--checkout .payment-step__details {
+    padding: 16px;
+  }
+
+  .modal--checkout .payment-step__details h3 {
+    margin-bottom: 14px;
+    font-size: 30px;
+  }
+
+  .modal--checkout .checkout-stepper__footer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .whatsapp-fab {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 360px) {
+  .page-shell .site-header {
+    width: calc(100% - 16px);
+    margin-inline: 8px;
+  }
+
+  .page-shell .site-header__inner {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .page-shell .brand-logo--header {
+    width: 82px;
+  }
+
+  .page-shell .site-header .site-header__menu-toggle,
+  .page-shell .site-header .cart-launch {
+    width: 36px;
+    height: 36px;
+  }
+
+  .whatsapp-fab {
+    min-width: 46px;
+    height: 46px;
+    padding-inline: 13px;
+  }
+
+  .whatsapp-fab__label {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .whatsapp-fab:hover {
+    transform: none;
+    background: var(--ocean-deep);
+  }
 }

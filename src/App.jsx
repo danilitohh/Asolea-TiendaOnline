@@ -1316,6 +1316,7 @@ function App() {
         <span className="icon-slot" aria-hidden="true">
           <WhatsAppIcon />
         </span>
+        <span className="whatsapp-fab__label" aria-hidden="true">WhatsApp</span>
       </button>
       </div>
 
