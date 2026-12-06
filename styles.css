@@ -962,7 +962,7 @@ button {
   width: 58px;
   height: 58px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 50%;
   background: var(--chocolate);
   color: #fff;
   box-shadow: 0 18px 40px rgba(75, 58, 50, 0.26);
@@ -985,8 +985,18 @@ button {
 }
 
 .whatsapp-fab .icon-slot .whatsapp-icon {
-  width: 25px;
+  display: block;
   height: 25px;
+  width: auto;
+  fill: currentColor;
+  stroke: none;
+}
+
+.whatsapp-icon {
+  display: block;
+  height: 19px;
+  width: auto;
+  aspect-ratio: 448 / 512;
   fill: currentColor;
   stroke: none;
 }
@@ -2986,8 +2996,22 @@ body {
 }
 
 .whatsapp-fab {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: #fff;
   background: var(--coral);
   box-shadow: 0 16px 34px rgba(217, 82, 72, 0.35);
+}
+
+.whatsapp-fab:hover {
+  color: #fff;
+  background: var(--coral-deep);
+}
+
+.page-shell .button .icon-slot .whatsapp-icon {
+  height: 18px;
+  width: auto;
 }
 
 .cart-drawer,

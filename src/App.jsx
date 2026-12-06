@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ExternalLink,
   Menu,
-  MessageCircle,
   Minus,
   Plus,
   Send,
@@ -847,7 +846,7 @@ function App() {
       return (
         <section className="band band--size-guide" id={section.id} key={section.id}>
           <div className="shell size-guide-layout">
-            <div className="size-guide-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p><button className="button button--dark" type="button" onClick={() => sendSupportMessage()}>{section.buttonLabel || "Necesito ayuda con mi talla"}<MessageCircle /></button></div>
+            <div className="size-guide-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p><button className="button button--dark" type="button" onClick={() => sendSupportMessage()}>{section.buttonLabel || "Necesito ayuda con mi talla"}<span className="icon-slot" aria-hidden="true"><WhatsAppIcon /></span></button></div>
             <button className="size-guide-layout__visual" type="button" onClick={() => window.open(section.image, "_blank", "noopener,noreferrer")} aria-label="Abrir guía de tallas en tamaño completo"><img src={section.image} alt="Guía de tallas Asolea con medidas de busto, cintura y cadera" loading="lazy" /><span>{section.openLabel || "Ver guía completa"} <ZoomIn /></span></button>
           </div>
         </section>
@@ -1505,13 +1504,13 @@ function App() {
                         >
                           Consultar lanzamiento
                           <span className="icon-slot" aria-hidden="true">
-                            <MessageCircle />
+                            <WhatsAppIcon />
                           </span>
                         </button>
                       ) : isSoldOut(selectedProduct) ? (
                         <button className="button button--dark" type="button" onClick={() => requestProduct(selectedProduct)}>
                           Encargar por WhatsApp
-                          <span className="icon-slot" aria-hidden="true"><MessageCircle /></span>
+                          <span className="icon-slot" aria-hidden="true"><WhatsAppIcon /></span>
                         </button>
                       ) : (
                         <button
@@ -1715,7 +1714,7 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
               aria-label={isSoldOut(product) ? `Encargar ${product.name} por WhatsApp` : `Agregar ${product.name} al carrito`}
             >
               <span className="icon-slot" aria-hidden="true">
-                {isSoldOut(product) ? <MessageCircle /> : <ShoppingBag />}
+                {isSoldOut(product) ? <WhatsAppIcon /> : <ShoppingBag />}
               </span>
             </button>
           </div>
