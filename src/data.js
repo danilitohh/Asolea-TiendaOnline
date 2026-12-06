@@ -24,9 +24,11 @@ export const ASOLEA_ASSETS = {
   paymentQr,
 };
 
+export const DEFAULT_WHATSAPP_CONTACT = "@asolea.co";
+
 export const CONFIG = {
   brandName: "Asolea",
-  whatsappNumber: (import.meta.env.VITE_ASOLEA_WHATSAPP || "573045509172").replace(/\D/g, ""),
+  whatsappNumber: import.meta.env.VITE_ASOLEA_WHATSAPP || DEFAULT_WHATSAPP_CONTACT,
   email: import.meta.env.VITE_ASOLEA_EMAIL || "",
   instagramUrl: import.meta.env.VITE_ASOLEA_INSTAGRAM || "https://www.instagram.com/",
 };

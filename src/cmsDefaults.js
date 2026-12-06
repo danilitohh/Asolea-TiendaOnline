@@ -4,10 +4,13 @@ import {
   CONFIG,
   FAQS,
   HERO_NOTES,
+  DEFAULT_WHATSAPP_CONTACT,
   INSTAGRAM_POSTS,
   NEW_COLLECTION_IDS,
   PRODUCTS,
 } from "./data";
+
+const LEGACY_WHATSAPP_NUMBER = "573045509172";
 
 export const SECTION_TYPES = [
   { value: "hero", label: "Portada" },
@@ -204,6 +207,11 @@ export function normalizeCmsContent(remote) {
     return { ...product, stock };
   });
 
+  const remoteWhatsApp = String(remote.branding?.whatsappNumber || "").trim();
+  const whatsappNumber = !remoteWhatsApp || remoteWhatsApp === LEGACY_WHATSAPP_NUMBER
+    ? (CONFIG.whatsappNumber || DEFAULT_WHATSAPP_CONTACT)
+    : remoteWhatsApp;
+
   return {
     ...defaults,
     ...remote,
@@ -211,7 +219,7 @@ export function normalizeCmsContent(remote) {
     branding: {
       ...defaults.branding,
       ...(remote.branding || {}),
-      whatsappNumber: needsMigration ? defaults.branding.whatsappNumber : (remote.branding?.whatsappNumber || defaults.branding.whatsappNumber),
+      whatsappNumber: needsMigration ? defaults.branding.whatsappNumber : whatsappNumber,
     },
     welcome: { ...defaults.welcome, ...(remote.welcome || {}) },
     payment: { ...defaults.payment, ...(remote.payment || {}) },

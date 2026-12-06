@@ -104,11 +104,25 @@ function getVariantLabel(item) {
 }
 
 function buildWhatsAppUrl(message, branding = CONFIG) {
-  if (branding.whatsappNumber) {
-    return `https://wa.me/${String(branding.whatsappNumber).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+  const contact = String(branding?.whatsappNumber || "").trim();
+  const encodedMessage = encodeURIComponent(message);
+  const numericContact = contact.replace(/\D/g, "");
+
+  if (/^\+?[\d\s().-]+$/.test(contact) && numericContact.length >= 7) {
+    return `https://wa.me/${numericContact}?text=${encodedMessage}`;
   }
 
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+  const username = contact
+    .replace(/^@/, "")
+    .replace(/^https?:\/\/(?:www\.)?(?:wa\.me|api\.whatsapp\.com)\//i, "")
+    .split(/[/?#]/, 1)[0]
+    .trim();
+
+  if (username && /^[\p{L}\p{N}._-]+$/u.test(username)) {
+    return `https://wa.me/${encodeURIComponent(username)}?text=${encodedMessage}`;
+  }
+
+  return `https://wa.me/asolea.co?text=${encodedMessage}`;
 }
 
 function buildCheckoutMessage(order) {
@@ -1320,12 +1334,12 @@ function App() {
         </div>
       </footer>
 
-      <button className="whatsapp-fab" type="button" onClick={sendSupportMessage} aria-label="Abrir WhatsApp">
+      <a className="whatsapp-fab" href={buildWhatsAppUrl(SUPPORT_MESSAGE, content.branding)} target="_blank" rel="noreferrer" aria-label="Abrir WhatsApp">
         <span className="icon-slot" aria-hidden="true">
           <WhatsAppIcon />
         </span>
         <span className="whatsapp-fab__label" aria-hidden="true">WhatsApp</span>
-      </button>
+      </a>
       </div>
 
       <AnimatePresence>

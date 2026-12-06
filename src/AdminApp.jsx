@@ -195,7 +195,7 @@ function BrandingEditor({ content, updateBranding }) {
         <ImageField label="Logo principal" value={branding.wordmark || ASOLEA_ASSETS.wordmark} onChange={(wordmark) => updateBranding({ wordmark })} wide />
         <TextField label="Nombre de la marca" value={branding.name} onChange={(name) => updateBranding({ name })} />
         <TextField label="Subtítulo" value={branding.subtitle} onChange={(subtitle) => updateBranding({ subtitle })} />
-        <TextField label="WhatsApp" value={branding.whatsappNumber} onChange={(whatsappNumber) => updateBranding({ whatsappNumber })} hint="Incluye el indicativo del país, solo números." />
+        <TextField label="WhatsApp" value={branding.whatsappNumber} onChange={(whatsappNumber) => updateBranding({ whatsappNumber })} hint="Usa @asolea.co o un número con indicativo internacional." />
         <TextField label="Correo de pedidos" type="email" value={branding.email} onChange={(email) => updateBranding({ email })} />
         <TextField label="URL de Instagram" value={branding.instagramUrl} onChange={(instagramUrl) => updateBranding({ instagramUrl })} wide />
         <TextField label="Texto del pie de página" value={branding.footerText} onChange={(footerText) => updateBranding({ footerText })} multiline wide />
@@ -549,7 +549,7 @@ function validateContentForPublish(content) {
   }
 
   if (!content.branding?.wordmark) return "Agrega el logo principal de Asolea.";
-  if (!content.branding?.whatsappNumber) return "Configura el número de WhatsApp de la tienda.";
+  if (!content.branding?.whatsappNumber) return "Configura el contacto de WhatsApp de la tienda.";
   if (!content.payment?.qrImage && !content.payment?.accountNumber && !content.payment?.brebKey) return "Configura al menos un método de pago: QR, cuenta o llave Bre-B.";
   return "";
 }
