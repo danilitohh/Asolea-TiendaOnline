@@ -229,7 +229,6 @@ function WelcomeEditor({ welcome, updateWelcome }) {
       </div>
       <div className="admin-form-grid">
         <TextField label="Texto superior" value={welcome.eyebrow} onChange={(eyebrow) => updateWelcome({ eyebrow })} />
-        <TextField label="Texto manuscrito" value={welcome.script} onChange={(script) => updateWelcome({ script })} />
         <TextField label="Título" value={welcome.title} onChange={(title) => updateWelcome({ title })} multiline rows={3} hint="Usa Enter para dividir el título en líneas." />
         <TextField label="Descripción" value={welcome.description} onChange={(description) => updateWelcome({ description })} multiline rows={4} />
         <TextField label="Texto del botón" value={welcome.buttonLabel} onChange={(buttonLabel) => updateWelcome({ buttonLabel })} />

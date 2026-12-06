@@ -37,7 +37,6 @@ export const DEFAULT_CMS_CONTENT = {
   welcome: {
     enabled: true,
     eyebrow: "Desde el Caribe, para ti",
-    script: "Hola, sol",
     title: "Bienvenida\na Asolea",
     description:
       "Una colección inspirada en el coral del atardecer, la profundidad del océano y la libertad de sentirte increíble bajo el sol.",

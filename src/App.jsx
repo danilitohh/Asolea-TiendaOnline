@@ -183,7 +183,6 @@ function WelcomeExperience({ onEnter, content, brandName, wordmark }) {
       exit={{ opacity: 0, y: "-2%" }}
       transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.76, 0, 0.24, 1] }}
     >
-      <div className="welcome__sun" aria-hidden="true" />
       <div className="welcome__glow welcome__glow--coral" aria-hidden="true" />
       <div className="welcome__glow welcome__glow--ocean" aria-hidden="true" />
 
@@ -204,15 +203,6 @@ function WelcomeExperience({ onEnter, content, brandName, wordmark }) {
           </motion.span>
 
           <div className="welcome__title-wrap">
-            <motion.span
-              className="welcome__script"
-              aria-hidden="true"
-              initial={{ opacity: 0, rotate: -7, scale: 0.9 }}
-              animate={{ opacity: 1, rotate: -4, scale: 1 }}
-              transition={instant || { duration: 0.75, delay: 0.8, ease: "easeOut" }}
-            >
-              {content.script}
-            </motion.span>
             <motion.h1
               id="welcome-title"
               initial={{ opacity: 0, y: 42 }}

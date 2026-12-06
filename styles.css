@@ -3101,18 +3101,6 @@ body {
   letter-spacing: -0.065em;
 }
 
-.welcome__script {
-  position: absolute;
-  z-index: 2;
-  top: -26px;
-  right: 4px;
-  color: var(--coral);
-  font-family: "Segoe Script", "Brush Script MT", cursive;
-  font-size: clamp(31px, 3.4vw, 52px);
-  line-height: 1;
-  white-space: nowrap;
-}
-
 .welcome__copy > p {
   max-width: 48ch;
   margin: 32px 0 0;
@@ -3246,19 +3234,6 @@ body {
   text-transform: uppercase;
 }
 
-.welcome__sun {
-  position: absolute;
-  z-index: 1;
-  top: -11vw;
-  right: 38vw;
-  width: clamp(230px, 30vw, 510px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 90px rgba(246, 182, 71, 0.3);
-  animation: welcome-sun 5s ease-in-out infinite alternate;
-}
-
 .welcome__glow {
   position: absolute;
   z-index: 0;
@@ -3292,11 +3267,6 @@ body {
   line-height: 0.8;
   letter-spacing: -0.07em;
   pointer-events: none;
-}
-
-@keyframes welcome-sun {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(0, 14px, 0) scale(1.025); }
 }
 
 @media (max-width: 1100px) {
@@ -3501,14 +3471,6 @@ body {
     text-shadow: 0 10px 40px rgba(2, 30, 39, 0.45);
   }
 
-  .welcome__script {
-    top: -20px;
-    right: auto;
-    left: min(53vw, 240px);
-    color: #ff9d8d;
-    font-size: 36px;
-  }
-
   .welcome__copy > p {
     max-width: 37ch;
     margin-top: 22px;
@@ -3580,7 +3542,6 @@ body {
     font-size: 7px;
   }
 
-  .welcome__sun,
   .welcome__glow,
   .welcome__brand {
     display: none;
@@ -4125,7 +4086,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome__sun,
   .category-tile img,
   .product-card,
   .welcome__button {
@@ -4783,11 +4743,6 @@ body {
     line-height: 0.84;
   }
 
-  .page-shell .welcome__script {
-    top: -22px;
-    font-size: clamp(28px, 3vw, 44px);
-  }
-
   .page-shell .welcome__copy > p {
     margin-top: 26px;
     font-size: 15px;
@@ -5172,12 +5127,6 @@ body {
   }
 }
 
-@media (max-width: 520px) {
-  .page-shell .welcome__script {
-    display: none;
-  }
-}
-
 @media (orientation: landscape) and (max-height: 560px) {
   .page-shell .welcome {
     overflow-y: auto;
@@ -5211,10 +5160,6 @@ body {
     max-width: 8ch;
     font-size: clamp(44px, 7vw, 62px);
     line-height: 0.82;
-  }
-
-  .page-shell .welcome__script {
-    display: none;
   }
 
   .page-shell .welcome__copy > p {
