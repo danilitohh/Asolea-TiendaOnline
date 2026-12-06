@@ -4774,15 +4774,20 @@ body {
 }
 
 .page-shell .faq-list {
+  display: grid;
   gap: 10px;
+  border-top: 0;
 }
 
 .page-shell .faq-list details {
+  padding: 0;
   border-radius: 17px;
 }
 
 .page-shell .faq-list summary {
-  padding: 19px 22px;
+  box-sizing: border-box;
+  min-height: 68px;
+  padding: 15px 22px;
   font-size: 17px;
 }
 
@@ -4988,7 +4993,8 @@ body {
   }
 
   .page-shell .faq-list summary {
-    padding: 17px 18px;
+    min-height: 56px;
+    padding: 14px 18px;
     font-size: 16px;
   }
 
