@@ -1,8 +1,9 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import AdminApp from "./AdminApp";
 import "../styles.css";
+
+const AdminApp = lazy(() => import("./AdminApp"));
 
 const isAdminRoute = window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/");
 
@@ -27,6 +28,10 @@ if (isAdminRoute) {
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {isAdminRoute ? <AdminApp /> : <App />}
+    {isAdminRoute ? (
+      <Suspense fallback={<div className="admin-app-loading" role="status">Cargando el panel…</div>}>
+        <AdminApp />
+      </Suspense>
+    ) : <App />}
   </React.StrictMode>,
 );

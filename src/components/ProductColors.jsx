@@ -22,8 +22,10 @@ export default function ProductColors({ value = [], onChange }) {
     onChange([...value, customColor]);
   }
 
-  function removeCustomColor(color) {
-    setExtraColors((current) => current.filter((item) => colorKey(item) !== colorKey(color)));
+  function removeColor(color) {
+    if (!isPresetColor(color)) {
+      setExtraColors((current) => current.filter((item) => colorKey(item) !== colorKey(color)));
+    }
     onChange(value.filter((item) => colorKey(item) !== colorKey(color)));
   }
 
@@ -32,13 +34,14 @@ export default function ProductColors({ value = [], onChange }) {
   return (
     <fieldset className="admin-color-picker admin-field--wide" aria-describedby={hintId}>
       <legend className="admin-field__label">Colores</legend>
-      <p id={hintId} className="admin-color-picker__hint">Selecciona los colores disponibles. Los estándar se quitan al desmarcarlos; los personalizados tienen un botón rojo «Eliminar».</p>
+      <p id={hintId} className="admin-color-picker__hint">Selecciona un color para añadirlo o quitarlo. Los seleccionados muestran una papelera para quitarlo de este producto; los personalizados también se pueden borrar de la lista.</p>
       <div className="admin-color-picker__options">
         {options.map((color) => {
           const selected = value.some((item) => colorKey(item) === colorKey(color));
           const custom = !isPresetColor(color);
+          const removable = selected || custom;
           return (
-            <div className={`admin-color-option ${custom ? "is-custom" : ""}`} key={colorKey(color)}>
+            <div className={`admin-color-option ${custom ? "is-custom" : ""} ${removable ? "is-removable" : ""}`} key={colorKey(color)}>
               <label>
                 <input
                   type="checkbox"
@@ -51,16 +54,16 @@ export default function ProductColors({ value = [], onChange }) {
                   <Check className="admin-color-option__check" aria-hidden="true" />
                 </span>
               </label>
-              {custom ? (
+              {removable ? (
                 <button
                   className="admin-color-option__remove"
                   type="button"
-                  onClick={() => removeCustomColor(color)}
-                  aria-label={`Eliminar color personalizado ${color}`}
-                  title="Eliminar color personalizado"
+                  onClick={() => removeColor(color)}
+                  aria-label={`Quitar ${color} de este producto`}
+                  title={`Quitar ${color} de este producto`}
                 >
                   <Trash2 aria-hidden="true" />
-                  <span>Eliminar</span>
+                  <span className="admin-sr-only">Quitar</span>
                 </button>
               ) : null}
             </div>

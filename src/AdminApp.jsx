@@ -172,7 +172,7 @@ function LoginScreen({ onLogin, configured, error: initialError }) {
           {configured === false ? (
             <div className="admin-alert">El acceso administrador todavía no está configurado en Vercel.</div>
           ) : null}
-          {error ? <div className="admin-alert admin-alert--error">{error}</div> : null}
+          {error ? <div className="admin-alert admin-alert--error" role="alert">{error}</div> : null}
           <button className="admin-button admin-button--primary" type="submit" disabled={busy || configured === false}>
             {busy ? <LoaderCircle className="is-spinning" /> : <ArrowLeft />}
             {busy ? "Ingresando…" : "Entrar al panel"}
@@ -669,7 +669,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
 
   return (
     <div className="admin-shell">
-      <aside className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
+      <aside id="admin-sidebar" className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}>
         <div className="admin-sidebar__brand"><img className="admin-brand-logo admin-brand-logo--sidebar" src={content.branding.wordmark || ASOLEA_ASSETS.wordmark} alt={content.branding.name || "Asolea"} /><strong>Administrador</strong></div>
         <button className="admin-sidebar__close" type="button" onClick={() => setSidebarOpen(false)} aria-label="Cerrar menú"><X /></button>
         <nav>
@@ -700,7 +700,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
 
       <main className="admin-main">
         <header className="admin-topbar">
-          <button className="admin-topbar__menu" type="button" onClick={() => setSidebarOpen(true)}><LayoutDashboard /></button>
+          <button className="admin-topbar__menu" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir menú de administración" aria-expanded={sidebarOpen} aria-controls="admin-sidebar"><LayoutDashboard /></button>
           <div><span className="admin-kicker">Asolea CMS</span><strong>{dirty ? "Tienes cambios sin guardar" : "Todo está actualizado"}</strong></div>
           <div className="admin-topbar__actions">
             <a className="admin-button admin-button--soft admin-button--small" href="/" target="_blank" rel="noreferrer"><Eye /> Ver tienda</a>
@@ -710,7 +710,7 @@ function AdminDashboard({ user, initialContent, onLogout }) {
 
         <div className="admin-workspace">
           <AdminInstall />
-          {notice ? <div className={`admin-notice ${notice.includes("correctamente") ? "is-success" : "is-error"}`}>{notice}<button type="button" onClick={() => setNotice("")}><X /></button></div> : null}
+          {notice ? <div className={`admin-notice ${notice.includes("correctamente") ? "is-success" : "is-error"}`} role={notice.includes("correctamente") ? "status" : "alert"}>{notice}<button type="button" onClick={() => setNotice("")} aria-label="Cerrar aviso"><X /></button></div> : null}
 
           {active === "overview" ? (
             <div className="admin-overview">

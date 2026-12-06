@@ -59,6 +59,7 @@ const INITIAL_PRODUCT_MODAL = {
 };
 
 const PRODUCT_IMAGE_ZOOM = 1.85;
+const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function WhatsAppIcon() {
   return (
@@ -174,6 +175,21 @@ function WelcomeExperience({ onEnter, content, brandName, wordmark }) {
     return () => window.cancelAnimationFrame(frame);
   }, [ready]);
 
+  useEffect(() => {
+    if (!ready) return undefined;
+
+    function trapFocus(event) {
+      if (event.key !== "Tab") return;
+      const enterButton = document.getElementById("enter-store");
+      if (!enterButton) return;
+      event.preventDefault();
+      enterButton.focus();
+    }
+
+    document.addEventListener("keydown", trapFocus);
+    return () => document.removeEventListener("keydown", trapFocus);
+  }, [ready]);
+
   const instant = reduceMotion ? { duration: 0 } : undefined;
 
   return (
@@ -182,6 +198,7 @@ function WelcomeExperience({ onEnter, content, brandName, wordmark }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-title"
+      tabIndex={0}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, y: "-2%" }}
       transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.76, 0, 0.24, 1] }}
@@ -422,6 +439,55 @@ function App() {
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [cartOpen, checkoutOpen, productModal.open]);
+
+  useEffect(() => {
+    if (!activeCommerceOverlay) {
+      return undefined;
+    }
+
+    const previouslyFocused = document.activeElement;
+    const getContainer = () => {
+      if (checkoutOpen) return document.querySelector(".modal--checkout");
+      if (productModal.open) return document.querySelector(".modal--product");
+      return document.querySelector(".cart-drawer.is-open");
+    };
+    const focusFirstControl = () => {
+      const container = getContainer();
+      const firstControl = container?.querySelector(FOCUSABLE_SELECTOR);
+      firstControl?.focus({ preventScroll: true });
+    };
+    const frame = window.requestAnimationFrame(focusFirstControl);
+
+    function trapFocus(event) {
+      if (event.key !== "Tab") return;
+      const container = getContainer();
+      if (!container) return;
+      const focusable = [...container.querySelectorAll(FOCUSABLE_SELECTOR)].filter((element) => element.getClientRects().length);
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", trapFocus);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", trapFocus);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus({ preventScroll: true });
+      }
+    };
+  }, [activeCommerceOverlay, checkoutOpen, productModal.open]);
 
   useEffect(() => {
     if (!toast) {
@@ -823,7 +889,7 @@ function App() {
               eyebrow={section.eyebrow}
               title={section.title}
               description={section.description}
-              right={<div className="segmented-control" role="tablist" aria-label="Filtrar productos">{filters.map((item) => <button key={item} className={`segmented-control__item ${filter === item ? "is-active" : ""}`} type="button" onClick={() => setFilter(item)}>{item}</button>)}</div>}
+              right={<div className="segmented-control" role="group" aria-label="Filtrar productos">{filters.map((item) => <button key={item} className={`segmented-control__item ${filter === item ? "is-active" : ""}`} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>}
             />
             <FadeContent blur duration={700} threshold={0.08}><div className="product-grid product-grid--shop" aria-live="polite">{filteredProducts.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} onQuickAdd={addToCart} />)}</div></FadeContent>
           </div>
@@ -892,6 +958,9 @@ function App() {
     <div className="page-shell">
       <AnimatePresence>{introOpen && content.welcome.enabled !== false ? <WelcomeExperience onEnter={enterStore} content={content.welcome} brandName={content.branding.name} wordmark={content.branding.wordmark} /> : null}</AnimatePresence>
 
+      <div className="page-shell__base" aria-hidden={introOpen || activeCommerceOverlay ? "true" : undefined} inert={introOpen || activeCommerceOverlay}>
+        <a className="skip-link" href="#main-content">Saltar al contenido</a>
+
       <Ferrofluid
         className="page-ferrofluid"
         colors={FERROFLUID_COLORS}
@@ -939,7 +1008,7 @@ function App() {
               ))}
             </nav>
 
-            <button className="icon-button cart-launch" type="button" onClick={openCart} aria-label="Abrir carrito">
+            <button className="icon-button cart-launch" type="button" onClick={openCart} aria-label={`Abrir carrito, ${cartCount} ${cartCount === 1 ? "producto" : "productos"}`}>
               <span className="icon-slot" aria-hidden="true">
                 <ShoppingBag />
               </span>
@@ -951,7 +1020,7 @@ function App() {
         </div>
       </header>
 
-      <main className="cms-page-main" tabIndex={-1}>
+      <main className="cms-page-main" id="main-content" tabIndex={-1}>
         {content.sections.filter((section) => section.enabled !== false).map(renderSection)}
       </main>
 
@@ -1248,6 +1317,7 @@ function App() {
           <WhatsAppIcon />
         </span>
       </button>
+      </div>
 
       <AnimatePresence>
         {activeCommerceOverlay ? (
@@ -1278,11 +1348,14 @@ function App() {
       <aside
         className={`cart-drawer ${cartOpen ? "is-open" : ""} ${checkoutOpen ? "is-checkout-hidden" : ""}`}
         aria-hidden={!cartOpen}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-dialog-title"
       >
         <div className="drawer__header">
           <div>
             <span className="eyebrow">Carrito</span>
-            <h2>Tu selección</h2>
+            <h2 id="cart-dialog-title">Tu selección</h2>
           </div>
           <button className="icon-button" type="button" onClick={closeCart} aria-label="Cerrar carrito">
             <span className="icon-slot" aria-hidden="true">
@@ -1380,7 +1453,7 @@ function App() {
 
       <AnimatePresence>
         {productModal.open && selectedProduct ? (
-          <div className="modal modal--product" aria-hidden="false">
+          <div className="modal modal--product" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
             <motion.div
               className="modal__panel"
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -1445,7 +1518,7 @@ function App() {
                   <div className="modal__info">
                     <div>
                       <span className="modal__section-label">{selectedProduct.category}</span>
-                      <h2>{selectedProduct.name}</h2>
+                      <h2 id="product-dialog-title">{selectedProduct.name}</h2>
                     </div>
 
                     <div className="modal__price">
@@ -1544,7 +1617,7 @@ function App() {
 
       <AnimatePresence>
         {checkoutOpen ? (
-          <div className="modal modal--checkout" aria-hidden="false">
+          <div className="modal modal--checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-dialog-title">
             <motion.div
               className="modal__panel modal__panel--checkout"
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -1566,7 +1639,7 @@ function App() {
               <div className="modal__content modal__content--checkout">
                 <div className="checkout-intro">
                   <span className="eyebrow">Compra segura y asistida</span>
-                  <h2>Finaliza tu pedido</h2>
+                  <h2 id="checkout-dialog-title">Finaliza tu pedido</h2>
                   <p>Completa los tres pasos. El pedido quedará pendiente hasta que Asolea verifique tu comprobante.</p>
                 </div>
 
@@ -1661,6 +1734,11 @@ function App() {
 
 function ProductCard({ product, onOpen, onQuickAdd }) {
   const quickAddDisabled = product.status === "soon" || typeof product.price !== "number";
+  const quickAddLabel = product.status === "soon"
+    ? `${product.name} estará disponible próximamente`
+    : isSoldOut(product)
+      ? `Encargar ${product.name} por WhatsApp`
+      : `Agregar ${product.name} al carrito`;
 
   return (
     <article className="product-card">
@@ -1711,7 +1789,8 @@ function ProductCard({ product, onOpen, onQuickAdd }) {
               type="button"
               disabled={quickAddDisabled}
               onClick={() => onQuickAdd(product)}
-              aria-label={isSoldOut(product) ? `Encargar ${product.name} por WhatsApp` : `Agregar ${product.name} al carrito`}
+              aria-label={quickAddLabel}
+              title={quickAddDisabled ? quickAddLabel : undefined}
             >
               <span className="icon-slot" aria-hidden="true">
                 {isSoldOut(product) ? <WhatsAppIcon /> : <ShoppingBag />}

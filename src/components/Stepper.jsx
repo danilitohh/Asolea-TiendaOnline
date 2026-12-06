@@ -88,7 +88,7 @@ export default function Stepper({
 
   return (
     <div className={`checkout-stepper ${className}`.trim()}>
-      <div className="checkout-stepper__progress" aria-label={`Paso ${Math.min(currentStep, totalSteps)} de ${totalSteps}`}>
+      <div className="checkout-stepper__progress" role="group" aria-label={`Paso ${Math.min(currentStep, totalSteps)} de ${totalSteps}`}>
         {steps.map((_, index) => {
           const stepNumber = index + 1;
           const status = currentStep === stepNumber ? "active" : currentStep > stepNumber ? "complete" : "inactive";

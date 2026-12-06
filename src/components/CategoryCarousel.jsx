@@ -8,7 +8,7 @@ const GAP = 18;
 const VELOCITY_THRESHOLD = 500;
 const SPRING = { type: "spring", stiffness: 280, damping: 32, mass: 0.9 };
 
-function CarouselCard({ item, index, itemWidth, offset, x, onSelect }) {
+function CarouselCard({ item, index, itemWidth, offset, x, onSelect, isClone = false }) {
   const range = [-(index + 1) * offset, -index * offset, -(index - 1) * offset];
   const rotateY = useTransform(x, range, [42, 0, -42], { clamp: false });
   const scale = useTransform(x, range, [0.9, 1, 0.9], { clamp: true });
@@ -19,13 +19,15 @@ function CarouselCard({ item, index, itemWidth, offset, x, onSelect }) {
       className="category-carousel__card"
       style={{ width: itemWidth, rotateY, scale, opacity }}
       aria-label={`${item.eyebrow}: ${item.title}`}
+      aria-hidden={isClone ? "true" : undefined}
+      inert={isClone ? true : undefined}
     >
       <img src={item.image} alt="" aria-hidden="true" draggable="false" loading="lazy" />
       <div className="category-carousel__shade" aria-hidden="true" />
       <div className="category-carousel__content">
         <span>{item.eyebrow}</span>
         <h3>{item.title}</h3>
-        <button type="button" onClick={() => onSelect(item.filter)}>
+        <button type="button" tabIndex={isClone ? -1 : undefined} onClick={() => onSelect(item.filter)}>
           Explorar <ChevronRight aria-hidden="true" />
         </button>
       </div>
@@ -157,6 +159,7 @@ export default function CategoryCarousel({
               offset={offset}
               x={x}
               onSelect={onSelect}
+              isClone={items.length > 1 && (index === 0 || index === renderedItems.length - 1)}
             />
           ))}
         </motion.div>

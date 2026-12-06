@@ -69,6 +69,37 @@ button {
   overflow: clip;
 }
 
+.page-shell__base {
+  display: contents;
+}
+
+.admin-app-loading {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  color: var(--ocean-deep);
+  background: var(--foam);
+  font-family: var(--font-sans);
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 80;
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--ocean-deep);
+  transform: translateY(-160%);
+  transition: transform 180ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 .page-ferrofluid {
   position: fixed;
   z-index: 0;
@@ -1023,6 +1054,7 @@ button {
   box-shadow: var(--shadow);
   transform: translateX(100%);
   transition: transform 240ms ease;
+  overscroll-behavior: contain;
 }
 
 .cart-drawer.is-open {
@@ -1178,6 +1210,7 @@ button {
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(248, 245, 239, 0.99), rgba(248, 245, 239, 0.96));
   box-shadow: var(--shadow);
+  overscroll-behavior: contain;
 }
 
 .modal__panel--checkout {
@@ -2444,7 +2477,8 @@ select {
   --gold: #f6b647;
   --chocolate: #063b4c;
   --coral: #f06f5f;
-  --coral-deep: #d95248;
+  --coral-deep: #b7483f;
+  --coral-action: #b7483f;
   --ocean: #0a586d;
   --ocean-deep: #063b4c;
   --water: #8fcbd3;
@@ -2555,11 +2589,11 @@ body {
 
 .icon-button:hover {
   color: #fff;
-  background: var(--coral);
+  background: var(--coral-action);
 }
 
 .cart-count {
-  background: var(--coral);
+  background: var(--coral-action);
   box-shadow: 0 3px 0 var(--foam);
 }
 
@@ -2632,7 +2666,7 @@ body {
 .star-border-button,
 .button--dark {
   color: #fff !important;
-  background: var(--coral) !important;
+  background: var(--coral-action) !important;
   box-shadow: 0 13px 28px rgba(217, 82, 72, 0.28);
 }
 
@@ -3000,7 +3034,7 @@ body {
   height: 56px;
   border-radius: 50%;
   color: #fff;
-  background: var(--coral);
+  background: var(--coral-action);
   box-shadow: 0 16px 34px rgba(217, 82, 72, 0.35);
 }
 
@@ -3765,7 +3799,7 @@ body {
 }
 
 .page-shell .site-footer p {
-  color: rgba(6, 59, 76, 0.66);
+  color: rgba(6, 59, 76, 0.74);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -3868,9 +3902,9 @@ body {
 }
 
 .page-shell .button--primary {
-  border-color: var(--coral);
+  border-color: var(--coral-action);
   color: #fff;
-  background: var(--coral);
+  background: var(--coral-action);
   box-shadow: 0 12px 28px rgba(217, 82, 72, 0.24);
 }
 
@@ -3997,7 +4031,7 @@ body {
 .page-shell .card-action:hover {
   border-color: rgba(240, 111, 95, 0.32);
   color: #fff;
-  background: var(--coral);
+  background: var(--coral-action);
 }
 
 .page-shell .product-card .icon-button {
@@ -4011,9 +4045,9 @@ body {
 }
 
 .page-shell .product-card .icon-button:hover {
-  border-color: var(--coral);
+  border-color: var(--coral-action);
   color: #fff;
-  background: var(--coral);
+  background: var(--coral-action);
 }
 
 .page-shell .product-card .icon-button svg {
@@ -4127,6 +4161,35 @@ body {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (hover: none) {
+  .site-nav a:hover { color: inherit; }
+  .site-nav a:hover::after { transform: scaleX(0); }
+  .icon-button:hover { color: var(--ocean-deep); background: rgba(143, 203, 211, 0.19); }
+  .button:hover,
+  .star-border-button:hover { transform: none; }
+  .button--dark:hover { background: var(--coral-action) !important; }
+  .button--primary:hover { border-color: var(--coral-action); background: var(--coral-action); }
+  .category-tile:hover img,
+  .product-card:hover .product-card__media img,
+  .instagram-card:hover img { transform: none; }
+  .card-action:hover { border-color: rgba(240, 111, 95, 0.18); color: var(--coral-deep); background: rgba(240, 111, 95, 0.09); }
+  .page-shell .product-card .icon-button:hover { border-color: rgba(6, 59, 76, 0.12); color: #fff; background: var(--ocean-deep); }
+  .whatsapp-fab:hover { transform: none; background: var(--coral-action); }
+  .welcome__button:hover { transform: none; background: var(--ocean-deep); }
 }
 
 /* Commerce, sizing and social carousel */

@@ -1,7 +1,7 @@
 :root {
   --admin-ocean: #063b4c;
   --admin-ocean-2: #0a586d;
-  --admin-coral: #f06f5f;
+  --admin-coral: #b7483f;
   --admin-sun: #f6b647;
   --admin-water: #8fcbd3;
   --admin-foam: #fff9f2;
@@ -175,7 +175,7 @@
 .admin-button:disabled { cursor: not-allowed; opacity: 0.45; }
 .admin-button svg { width: 17px; height: 17px; }
 .admin-button--primary { color: #fff; background: var(--admin-coral); box-shadow: 0 12px 26px rgba(240, 111, 95, 0.25); }
-.admin-button--primary:hover:not(:disabled) { background: #da594d; }
+.admin-button--primary:hover:not(:disabled) { background: var(--admin-coral); }
 .admin-button--soft { border: 1px solid var(--admin-line); color: var(--admin-ocean); background: #fff; }
 .admin-button--danger { border: 1px solid rgba(194, 54, 54, 0.16); color: #b73b3b; background: #fff4f1; }
 .admin-button--small { min-height: 40px; padding: 0 14px; }
@@ -227,7 +227,8 @@
 .admin-sidebar__section > button span > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-sidebar__section small { color: rgba(255, 255, 255, 0.4); font-size: 9px; }
 .admin-sidebar__section > div { display: flex; padding-right: 6px; opacity: 0; transition: opacity 160ms ease; }
-.admin-sidebar__section:hover > div { opacity: 1; }
+.admin-sidebar__section:hover > div,
+.admin-sidebar__section:focus-within > div { opacity: 1; }
 .admin-sidebar__section > div button { display: grid; width: 25px; height: 25px; padding: 0; place-items: center; border: 0; border-radius: 50%; color: rgba(255, 255, 255, 0.55); background: transparent; cursor: pointer; }
 .admin-sidebar__section > div button:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .admin-sidebar__section > div button:disabled { opacity: 0.2; }
@@ -355,6 +356,7 @@
 .admin-color-option__swatch { flex: 0 0 24px; height: 24px; border: 1px solid rgba(6, 59, 76, 0.4); border-radius: 4px; }
 .admin-color-option__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4; }
 .admin-color-option__check { flex: 0 0 16px; width: 16px; height: 16px; visibility: hidden; color: var(--admin-ocean); }
+.admin-color-option.is-removable .admin-color-option__content { padding-right: 38px; }
 .admin-color-option:hover .admin-color-option__content { border-color: var(--admin-ocean-2); }
 .admin-color-option > label > input:checked + .admin-color-option__content { border-color: var(--admin-ocean); background: #eaf4f3; }
 .admin-color-option > label > input:checked + .admin-color-option__content .admin-color-option__check { visibility: visible; }
@@ -362,9 +364,11 @@
 .admin-color-picker summary:focus-visible,
 .admin-color-picker input[type="color"]:focus-visible,
 .admin-color-picker button:focus-visible { outline: 2px solid var(--admin-ocean); outline-offset: 3px; }
-.admin-color-option__remove { display: inline-flex; flex: 0 0 auto; min-width: 78px; min-height: var(--color-picker-target); align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 1px solid rgba(194, 54, 54, 0.24); border-radius: var(--color-picker-radius); color: #b73b3b; background: #fff4f1; cursor: pointer; font-size: 10px; font-weight: 800; }
-.admin-color-option__remove:hover { color: #fff; border-color: #b73b3b; background: #b73b3b; }
+.admin-color-option__remove { position: absolute; top: 50%; right: 5px; display: grid; width: 30px; height: 30px; padding: 0; place-items: center; border: 0; border-radius: 50%; color: #a85c55; background: transparent; cursor: pointer; transform: translateY(-50%); }
+.admin-color-option__remove:hover { color: #b73b3b; background: #fff0ed; }
+.admin-color-option__remove:active { transform: translateY(-50%) scale(0.94); }
 .admin-color-option__remove svg { width: 15px; height: 15px; }
+.admin-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .admin-color-picker__custom { margin-top: var(--color-picker-gap); }
 .admin-color-picker summary { width: fit-content; min-height: var(--color-picker-target); padding: 12px 0; color: var(--admin-ocean); cursor: pointer; font-size: 12px; font-weight: 700; }
 .admin-color-picker__custom-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--color-picker-gap); }
@@ -480,6 +484,17 @@
   .admin-button,
   .admin-sidebar,
   .is-spinning { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (hover: none) {
+  .admin-button:hover:not(:disabled) { transform: none; }
+  .admin-button--primary:hover:not(:disabled) { background: var(--admin-coral); }
+  .admin-sidebar nav > button:hover,
+  .admin-sidebar__section > button:hover { color: rgba(255, 255, 255, 0.7); background: transparent; }
+  .admin-sidebar nav > button.is-active:hover,
+  .admin-sidebar__section > button.is-active:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+  .admin-color-option:hover .admin-color-option__content { border-color: var(--admin-line); }
+  .admin-color-option__remove:hover { color: #a85c55; background: transparent; }
 }
 
 /* Stock and order management */
