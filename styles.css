@@ -5630,3 +5630,49 @@ body {
     border-radius: 20px;
   }
 }
+
+/* The commerce modal owns the screen while it is open; the sticky chrome must not float above it. */
+.page-shell__base[inert] .site-header,
+.page-shell__base[inert] .whatsapp-fab {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A compact desktop dock keeps the product surface visually primary. */
+@media (min-width: 901px) {
+  .page-shell .site-header {
+    width: min(1080px, calc(100% - 48px));
+    margin-top: 12px;
+  }
+
+  .page-shell .site-header__surface {
+    min-height: 58px;
+    border-radius: 18px;
+  }
+
+  .page-shell .site-header__inner {
+    gap: 12px;
+    padding: 5px 9px 5px 12px;
+  }
+
+  .page-shell .brand-logo--header {
+    width: 88px;
+  }
+
+  .page-shell .site-nav {
+    gap: clamp(12px, 1.25vw, 18px);
+    font-size: 11px;
+  }
+
+  .page-shell .site-header .icon-button {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Keep horizontal galleries scrollable without exposing a second scrollbar track. */
+.modal__thumbs,
+.admin-sidebar nav,
+.admin-product-list {
+  scrollbar-width: none;
+}
