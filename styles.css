@@ -4257,6 +4257,7 @@ body {
 
 .size-guide-layout__visual {
   position: relative;
+  display: block;
   overflow: hidden;
   padding: 0;
   border: 0;
@@ -4264,6 +4265,7 @@ body {
   background: #f5e8d5;
   box-shadow: 0 24px 70px rgba(6, 59, 76, 0.16);
   cursor: zoom-in;
+  text-align: left;
 }
 
 .size-guide-layout__visual img {

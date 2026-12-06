@@ -935,7 +935,7 @@ function App() {
         <section className="band band--size-guide" id={section.id} key={section.id}>
           <div className="shell size-guide-layout">
             <div className="size-guide-layout__copy"><span className="eyebrow">{section.eyebrow}</span><h2>{renderTitle(section.title)}</h2><p>{section.description}</p><button className="button button--dark" type="button" onClick={() => sendSupportMessage()}>{section.buttonLabel || "Necesito ayuda con mi talla"}<span className="icon-slot" aria-hidden="true"><WhatsAppIcon /></span></button></div>
-            <button className="size-guide-layout__visual" type="button" onClick={() => window.open(section.image, "_blank", "noopener,noreferrer")} aria-label="Abrir guía de tallas en tamaño completo"><img src={section.image} alt="Guía de tallas Asolea con medidas de busto, cintura y cadera" loading="lazy" /><span>{section.openLabel || "Ver guía completa"} <ZoomIn /></span></button>
+            <a className="size-guide-layout__visual" href={section.image} target="_blank" rel="noreferrer" aria-label="Abrir guía de tallas en tamaño completo"><img src={section.image} alt="Guía de tallas Asolea con medidas de busto, cintura y cadera" loading="lazy" /><span>{section.openLabel || "Ver guía completa"} <ZoomIn /></span></a>
           </div>
         </section>
       );
