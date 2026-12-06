@@ -32,7 +32,7 @@ export default function ProductColors({ value = [], onChange }) {
   return (
     <fieldset className="admin-color-picker admin-field--wide" aria-describedby={hintId}>
       <legend className="admin-field__label">Colores</legend>
-      <p id={hintId} className="admin-color-picker__hint">Selecciona los colores disponibles. Pulsa de nuevo para quitar uno; usa la papelera para eliminar un color personalizado.</p>
+      <p id={hintId} className="admin-color-picker__hint">Selecciona los colores disponibles. Los estándar se quitan al desmarcarlos; los personalizados tienen un botón rojo «Eliminar».</p>
       <div className="admin-color-picker__options">
         {options.map((color) => {
           const selected = value.some((item) => colorKey(item) === colorKey(color));
@@ -60,6 +60,7 @@ export default function ProductColors({ value = [], onChange }) {
                   title="Eliminar color personalizado"
                 >
                   <Trash2 aria-hidden="true" />
+                  <span>Eliminar</span>
                 </button>
               ) : null}
             </div>

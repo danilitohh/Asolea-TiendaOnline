@@ -362,7 +362,7 @@
 .admin-color-picker summary:focus-visible,
 .admin-color-picker input[type="color"]:focus-visible,
 .admin-color-picker button:focus-visible { outline: 2px solid var(--admin-ocean); outline-offset: 3px; }
-.admin-color-option__remove { display: grid; flex: 0 0 38px; min-height: var(--color-picker-target); place-items: center; border: 1px solid rgba(194, 54, 54, 0.18); border-radius: var(--color-picker-radius); color: #b73b3b; background: #fff4f1; cursor: pointer; }
+.admin-color-option__remove { display: inline-flex; flex: 0 0 auto; min-width: 78px; min-height: var(--color-picker-target); align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 1px solid rgba(194, 54, 54, 0.24); border-radius: var(--color-picker-radius); color: #b73b3b; background: #fff4f1; cursor: pointer; font-size: 10px; font-weight: 800; }
 .admin-color-option__remove:hover { color: #fff; border-color: #b73b3b; background: #b73b3b; }
 .admin-color-option__remove svg { width: 15px; height: 15px; }
 .admin-color-picker__custom { margin-top: var(--color-picker-gap); }
