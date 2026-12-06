@@ -291,14 +291,7 @@ export const INSTAGRAM_POSTS = [
   },
 ];
 
-export const COLOR_SWATCHES = {
-  Marfil: "#f8f5ef",
-  Arena: "#eaddc8",
-  Coral: "#e98a72",
-  "Coral atardecer": "#e98a72",
-  "Azul océano": "#3f6f88",
-  Chocolate: "#4b3a32",
-};
+export { COLOR_SWATCHES, getColorHex } from "./productColors";
 
 export function formatMoney(value) {
   if (typeof value !== "number") {
@@ -306,8 +299,4 @@ export function formatMoney(value) {
   }
 
   return CURRENCY.format(value);
-}
-
-export function getColorHex(label) {
-  return COLOR_SWATCHES[label] || "#c7a46a";
 }

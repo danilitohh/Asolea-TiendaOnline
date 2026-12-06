@@ -44,6 +44,7 @@ import {
 import { ASOLEA_ASSETS, formatMoney } from "./data";
 import "./admin.css";
 import ProductImages from "./components/ProductImages";
+import ProductColors from "./components/ProductColors";
 import AdminInstall from "./components/AdminInstall";
 
 function Field({ label, hint, children, wide = false }) {
@@ -461,7 +462,7 @@ function ProductEditor({ products, selectedId, onSelect, onChange, onDelete, onC
           <Field label="Estado de publicación"><select value={product.status === "soon" ? "soon" : "sale"} onChange={(event) => event.target.value === "soon" ? patch({ status: "soon", availability: "Próximamente" }) : updateStock(stock)}><option value="sale">En venta</option><option value="soon">Próximamente</option></select></Field>
           <TextField label="Unidades en stock" type="number" value={stock} onChange={updateStock} hint="Al llegar a 0 se mostrará Agotado y solo podrá encargarse por WhatsApp." />
           <TextField label="Descripción" value={product.description} onChange={(description) => patch({ description })} multiline rows={5} wide />
-          <TextField label="Colores" value={(product.colors || []).join(", ")} onChange={(value) => patch({ colors: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separados por comas." />
+          <ProductColors key={`colors-${product.id}`} value={product.colors || []} onChange={(colors) => patch({ colors })} />
           <TextField label="Tallas" value={(product.sizes || []).join(", ")} onChange={(value) => patch({ sizes: value.split(",").map((item) => item.trim()).filter(Boolean) })} hint="Separadas por comas." />
           <ProductImages key={product.id} images={product.images || []} onChange={(images) => patch({ images })} />
         </div>

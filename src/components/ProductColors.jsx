@@ -1,0 +1,67 @@
+import { useId, useState } from "react";
+import { Check } from "lucide-react";
+import { COLOR_SWATCHES, colorKey, getColorHex } from "../productColors";
+
+export default function ProductColors({ value = [], onChange }) {
+  const hintId = useId();
+  const [customColor, setCustomColor] = useState("#3975c6");
+  const [extraColors, setExtraColors] = useState(value);
+  const options = [...new Map(
+    [...Object.keys(COLOR_SWATCHES), ...extraColors, ...value].map((color) => [colorKey(color), color]),
+  ).values()];
+
+  function toggleColor(color, checked) {
+    onChange(checked
+      ? [...value, color]
+      : value.filter((item) => colorKey(item) !== colorKey(color)));
+  }
+
+  function addCustomColor() {
+    if (value.some((color) => getColorHex(color) === customColor)) return;
+    setExtraColors((current) => [...current, customColor]);
+    onChange([...value, customColor]);
+  }
+
+  const customSelected = value.some((color) => getColorHex(color) === customColor);
+
+  return (
+    <fieldset className="admin-color-picker admin-field--wide" aria-describedby={hintId}>
+      <legend className="admin-field__label">Colores</legend>
+      <p id={hintId} className="admin-color-picker__hint">Selecciona los colores disponibles. Pulsa de nuevo para quitar uno.</p>
+      <div className="admin-color-picker__options">
+        {options.map((color) => {
+          const selected = value.some((item) => colorKey(item) === colorKey(color));
+          return (
+            <label className="admin-color-option" key={colorKey(color)}>
+              <input
+                type="checkbox"
+                checked={selected}
+                onChange={(event) => toggleColor(color, event.target.checked)}
+              />
+              <span className="admin-color-option__content">
+                <span className="admin-color-option__swatch" style={{ backgroundColor: getColorHex(color) }} aria-hidden="true" />
+                <span className="admin-color-option__name">{color}</span>
+                <Check className="admin-color-option__check" aria-hidden="true" />
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <details className="admin-color-picker__custom">
+        <summary>Otro color</summary>
+        <div className="admin-color-picker__custom-row">
+          <label className="admin-color-picker__custom-label">
+            <span>Color personalizado</span>
+            <input type="color" value={customColor} onChange={(event) => setCustomColor(event.target.value)} />
+          </label>
+          <button className="admin-button admin-button--soft admin-button--small" type="button" onClick={addCustomColor} disabled={customSelected}>
+            {customSelected ? "Color ya seleccionado" : "Añadir color"}
+          </button>
+        </div>
+      </details>
+      <p className="admin-color-picker__status" role="status">
+        {value.length ? `${value.length} ${value.length === 1 ? "color seleccionado" : "colores seleccionados"}` : "Sin colores seleccionados. Elige uno o añade un color personalizado."}
+      </p>
+    </fieldset>
+  );
+}

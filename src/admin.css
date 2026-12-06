@@ -323,6 +323,51 @@
 .admin-field select:focus,
 .admin-image-field input:focus { border-color: var(--admin-coral); background: #fff; box-shadow: 0 0 0 4px rgba(240, 111, 95, 0.1); }
 
+.admin-color-picker {
+  --color-picker-gap: 8px;
+  --color-picker-radius: 8px;
+  --color-picker-target: 44px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-color-picker legend { padding: 0; }
+.admin-color-picker__hint,
+.admin-color-picker__status { margin: var(--color-picker-gap) 0; color: var(--admin-ink); font-size: 12px; line-height: 1.5; }
+.admin-color-picker__status { margin-bottom: 0; }
+.admin-color-picker__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: var(--color-picker-gap); }
+.admin-color-option { position: relative; min-width: 0; cursor: pointer; }
+.admin-color-option > input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.admin-color-option__content {
+  display: flex;
+  align-items: center;
+  gap: var(--color-picker-gap);
+  min-height: var(--color-picker-target);
+  height: 100%;
+  padding: var(--color-picker-gap);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--color-picker-radius);
+  color: var(--admin-ink);
+  background: #f9fbfa;
+}
+.admin-color-option__swatch { flex: 0 0 24px; height: 24px; border: 1px solid rgba(6, 59, 76, 0.4); border-radius: 4px; }
+.admin-color-option__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4; }
+.admin-color-option__check { flex: 0 0 16px; width: 16px; height: 16px; visibility: hidden; color: var(--admin-ocean); }
+.admin-color-option:hover .admin-color-option__content { border-color: var(--admin-ocean-2); }
+.admin-color-option > input:checked + .admin-color-option__content { border-color: var(--admin-ocean); background: #eaf4f3; }
+.admin-color-option > input:checked + .admin-color-option__content .admin-color-option__check { visibility: visible; }
+.admin-color-option > input:focus-visible + .admin-color-option__content,
+.admin-color-picker summary:focus-visible,
+.admin-color-picker input[type="color"]:focus-visible,
+.admin-color-picker button:focus-visible { outline: 2px solid var(--admin-ocean); outline-offset: 3px; }
+.admin-color-picker__custom { margin-top: var(--color-picker-gap); }
+.admin-color-picker summary { width: fit-content; min-height: var(--color-picker-target); padding: 12px 0; color: var(--admin-ocean); cursor: pointer; font-size: 12px; font-weight: 700; }
+.admin-color-picker__custom-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--color-picker-gap); }
+.admin-color-picker__custom-label { display: grid; gap: var(--color-picker-gap); color: var(--admin-ink); font-size: 12px; }
+.admin-color-picker input[type="color"] { width: 64px; height: var(--color-picker-target); padding: 4px; border: 1px solid var(--admin-line); border-radius: var(--color-picker-radius); background: #f9fbfa; cursor: pointer; }
+.admin-color-picker__custom-row button { min-height: var(--color-picker-target); }
+
 .admin-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 14px 0 6px; border: 1px solid var(--admin-line); border-radius: 999px; color: var(--admin-muted); background: #fff; cursor: pointer; font-size: 11px; font-weight: 750; }
 .admin-toggle span { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: #879497; background: #eef2f1; }
 .admin-toggle svg { width: 14px; }
